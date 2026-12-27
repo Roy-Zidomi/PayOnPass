@@ -1,0 +1,25 @@
+name: Nightly
+
+on:
+  schedule:
+    - cron: "17 2 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  # The long version of the fuzz and invariant tests (PRD 13).
+  contracts:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24.24.0"
+      - run: npm install --global pnpm@11.29.1
+      - run: pnpm install --frozen-lockfile --filter @payonpass/contracts
+      - run: node scripts/foundry.mjs forge test
+        env:
+          FOUNDRY_PROFILE: nightly
