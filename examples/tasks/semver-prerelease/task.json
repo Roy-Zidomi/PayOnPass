@@ -1,0 +1,39 @@
+{
+  "schemaVersion": "1.0",
+  "type": "code.fix",
+  "title": "Order prerelease versions by the semver rules",
+  "description": "Prereleases are compared as plain text, so 1.0.0 sorts before 1.0.0-rc.1 and beta.11 before beta.2. Follow rule 11 on semver.org.",
+  "repo": {
+    "url": "https://github.com/Roy-Zidomi/PayOnPass",
+    "baseCommit": "0000000000000000000000000000000000000000",
+    "subdir": "examples/tasks/semver-prerelease/repo",
+    "snapshotSha256": "0000000000000000000000000000000000000000000000000000000000000000"
+  },
+  "environment": {
+    "image": "docker.io/library/node",
+    "imageDigest": "sha256:57701ab7c5e907b8a28c043c4ae5dad66156fc2016bc05602f07d688cf2c0202",
+    "packageManager": "npm",
+    "timeoutSeconds": 60,
+    "cpu": 2,
+    "memoryMb": 1024,
+    "network": false
+  },
+  "tests": {
+    "command": "npx vitest run",
+    "mustPass": [
+      "compareVersions > puts a prerelease before its release",
+      "compareVersions > compares numeric identifiers as numbers",
+      "compareVersions > follows the order given on semver.org"
+    ],
+    "mustNotBreak": [
+      "compareVersions > *"
+    ]
+  },
+  "constraints": {
+    "protectedPaths": [
+      "test/**"
+    ],
+    "maxChangedLines": 120
+  },
+  "workSeconds": 3600
+}

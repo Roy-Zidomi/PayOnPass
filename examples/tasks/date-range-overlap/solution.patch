@@ -1,0 +1,19 @@
+diff --git a/src/booking.ts b/src/booking.ts
+--- a/src/booking.ts
++++ b/src/booking.ts
+@@ -5,7 +5,7 @@
+ }
+ 
+ export function overlaps(a: Stay, b: Stay): boolean {
+-  return a.from <= b.to && b.from <= a.to;
++  return a.from < b.to && b.from < a.to;
+ }
+ 
+ /** Adds a stay to a sorted calendar, or throws if the room is taken. */
+@@ -13,5 +13,5 @@
+   if (stay.from >= stay.to) throw new RangeError("check-out must be after check-in");
+   const clash = calendar.find((other) => overlaps(other, stay));
+   if (clash) throw new Error(`taken from ${clash.from} to ${clash.to}`);
+-  return [...calendar, stay];
++  return [...calendar, stay].toSorted((a, b) => (a.from < b.from ? -1 : 1));
+ }

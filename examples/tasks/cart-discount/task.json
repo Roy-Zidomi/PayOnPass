@@ -1,0 +1,38 @@
+{
+  "schemaVersion": "1.0",
+  "type": "code.fix",
+  "title": "Round a cart discount once instead of per item",
+  "description": "Totals are off by a few cents when a percentage discount is applied, because every item is rounded on its own. The discount must be rounded once, on the whole cart. A fixed discount larger than the cart must give zero, not a negative total.",
+  "repo": {
+    "url": "https://github.com/Roy-Zidomi/PayOnPass",
+    "baseCommit": "0000000000000000000000000000000000000000",
+    "subdir": "examples/tasks/cart-discount/repo",
+    "snapshotSha256": "0000000000000000000000000000000000000000000000000000000000000000"
+  },
+  "environment": {
+    "image": "docker.io/library/node",
+    "imageDigest": "sha256:57701ab7c5e907b8a28c043c4ae5dad66156fc2016bc05602f07d688cf2c0202",
+    "packageManager": "npm",
+    "timeoutSeconds": 60,
+    "cpu": 2,
+    "memoryMb": 1024,
+    "network": false
+  },
+  "tests": {
+    "command": "npx vitest run",
+    "mustPass": [
+      "cart > rounds a percentage once, on the whole cart",
+      "cart > never goes below zero"
+    ],
+    "mustNotBreak": [
+      "cart > *"
+    ]
+  },
+  "constraints": {
+    "protectedPaths": [
+      "test/**"
+    ],
+    "maxChangedLines": 120
+  },
+  "workSeconds": 3600
+}

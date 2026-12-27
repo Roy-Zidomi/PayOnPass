@@ -1,0 +1,10 @@
+diff --git a/src/csv.ts b/src/csv.ts
+--- a/src/csv.ts
++++ b/src/csv.ts
+@@ -5,5 +5,5 @@
+     .replace(/\r\n/g, "\n")
+     .replace(/\n$/, "")
+     .split("\n")
+-    .map((line) => line.split(","));
++    .map((line) => line.split(",");
+ }

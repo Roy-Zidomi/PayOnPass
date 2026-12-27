@@ -1,0 +1,22 @@
+diff --git a/src/build-order.ts b/src/build-order.ts
+--- a/src/build-order.ts
++++ b/src/build-order.ts
+@@ -6,13 +6,15 @@
+   const done = new Set<string>();
+   const order: string[] = [];
+ 
+-  function visit(name: string): void {
++  function visit(name: string, path: string[]): void {
+     if (done.has(name)) return;
++    const start = path.indexOf(name);
++    if (start !== -1) throw new Error(`cycle: ${[...path.slice(start), name].join(" > ")}`);
++    for (const dependency of (graph[name] ?? []).toSorted()) visit(dependency, [...path, name]);
+     done.add(name);
+-    for (const dependency of (graph[name] ?? []).toSorted()) visit(dependency);
+     order.push(name);
+   }
+ 
+-  for (const name of Object.keys(graph).toSorted()) visit(name);
++  for (const name of Object.keys(graph).toSorted()) visit(name, []);
+   return order;
+ }

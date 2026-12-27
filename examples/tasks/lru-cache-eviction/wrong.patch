@@ -1,0 +1,21 @@
+diff --git a/src/lru-cache.ts b/src/lru-cache.ts
+--- a/src/lru-cache.ts
++++ b/src/lru-cache.ts
+@@ -17,12 +17,15 @@
+   }
+ 
+   get(key: K): V | undefined {
+-    return this.entries.get(key);
++    const value = this.entries.get(key) as V;
++    this.set(key, value);
++    return value;
+   }
+ 
+   set(key: K, value: V): void {
++    this.entries.delete(key);
+     this.entries.set(key, value);
+-    if (this.entries.size > this.capacity) {
++    if (this.entries.size >= this.capacity) {
+       const oldest = this.entries.keys().next().value as K;
+       this.entries.delete(oldest);
+     }

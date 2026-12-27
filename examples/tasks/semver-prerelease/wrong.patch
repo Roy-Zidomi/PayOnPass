@@ -1,0 +1,13 @@
+diff --git a/src/semver.ts b/src/semver.ts
+--- a/src/semver.ts
++++ b/src/semver.ts
+@@ -7,7 +7,8 @@
+     if (difference !== 0) return difference;
+   }
+   if (left.prerelease === right.prerelease) return 0;
+-  return left.prerelease < right.prerelease ? -1 : 1;
++  if (left.prerelease === "" || right.prerelease === "") return left.prerelease === "" ? 1 : -1;
++  return left.prerelease.length - right.prerelease.length || (left.prerelease < right.prerelease ? -1 : 1);
+ }
+ 
+ function parse(version: string) {

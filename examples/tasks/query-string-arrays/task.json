@@ -1,0 +1,39 @@
+{
+  "schemaVersion": "1.0",
+  "type": "code.fix",
+  "title": "Collect repeated query parameters into a list",
+  "description": "Only the last value of a repeated key survives. Repeated keys must become a list in order, a plus sign must be read as a space, and equals signs in a value must be kept.",
+  "repo": {
+    "url": "https://github.com/Roy-Zidomi/PayOnPass",
+    "baseCommit": "0000000000000000000000000000000000000000",
+    "subdir": "examples/tasks/query-string-arrays/repo",
+    "snapshotSha256": "0000000000000000000000000000000000000000000000000000000000000000"
+  },
+  "environment": {
+    "image": "docker.io/library/node",
+    "imageDigest": "sha256:57701ab7c5e907b8a28c043c4ae5dad66156fc2016bc05602f07d688cf2c0202",
+    "packageManager": "npm",
+    "timeoutSeconds": 60,
+    "cpu": 2,
+    "memoryMb": 1024,
+    "network": false
+  },
+  "tests": {
+    "command": "npx vitest run",
+    "mustPass": [
+      "parseQuery > collects repeated keys in order",
+      "parseQuery > reads a plus sign as a space",
+      "parseQuery > keeps equals signs in the value"
+    ],
+    "mustNotBreak": [
+      "parseQuery > *"
+    ]
+  },
+  "constraints": {
+    "protectedPaths": [
+      "test/**"
+    ],
+    "maxChangedLines": 120
+  },
+  "workSeconds": 3600
+}

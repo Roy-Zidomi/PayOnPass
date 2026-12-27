@@ -1,0 +1,21 @@
+diff --git a/src/retry.ts b/src/retry.ts
+--- a/src/retry.ts
++++ b/src/retry.ts
+@@ -10,12 +10,15 @@
+ /** Calls `task` until it succeeds or the attempts run out, then rethrows the last error. */
+ export async function retry<T>(task: () => Promise<T>, options: RetryOptions): Promise<T> {
+   let lastError: unknown;
+-  for (let attempt = 0; attempt <= options.attempts; attempt++) {
++  for (let attempt = 0; attempt < options.attempts; attempt++) {
++    if (attempt > 0) {
++      const delay = options.baseDelayMs * 2 ** (attempt - 1);
++      await options.sleep(Math.min(delay, options.maxDelayMs));
++    }
+     try {
+       return await task();
+     } catch (error) {
+       lastError = error;
+-      await options.sleep(options.baseDelayMs * 2 ** attempt);
+     }
+   }
+   throw lastError;

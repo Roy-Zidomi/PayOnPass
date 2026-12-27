@@ -1,0 +1,38 @@
+{
+  "schemaVersion": "1.0",
+  "type": "code.fix",
+  "title": "Report dependency cycles instead of a wrong build order",
+  "description": "With a dependency cycle the function returns an order that cannot be built. It must throw an error that names the cycle, such as `cycle: a > b > a`.",
+  "repo": {
+    "url": "https://github.com/Roy-Zidomi/PayOnPass",
+    "baseCommit": "0000000000000000000000000000000000000000",
+    "subdir": "examples/tasks/topological-sort-cycle/repo",
+    "snapshotSha256": "0000000000000000000000000000000000000000000000000000000000000000"
+  },
+  "environment": {
+    "image": "docker.io/library/node",
+    "imageDigest": "sha256:57701ab7c5e907b8a28c043c4ae5dad66156fc2016bc05602f07d688cf2c0202",
+    "packageManager": "npm",
+    "timeoutSeconds": 60,
+    "cpu": 2,
+    "memoryMb": 1024,
+    "network": false
+  },
+  "tests": {
+    "command": "npx vitest run",
+    "mustPass": [
+      "buildOrder > refuses a package that needs itself",
+      "buildOrder > names the packages in a cycle"
+    ],
+    "mustNotBreak": [
+      "buildOrder > *"
+    ]
+  },
+  "constraints": {
+    "protectedPaths": [
+      "test/**"
+    ],
+    "maxChangedLines": 120
+  },
+  "workSeconds": 3600
+}

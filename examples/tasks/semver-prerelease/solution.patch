@@ -1,0 +1,36 @@
+diff --git a/src/semver.ts b/src/semver.ts
+--- a/src/semver.ts
++++ b/src/semver.ts
+@@ -6,8 +6,30 @@
+     const difference = left.numbers[i]! - right.numbers[i]!;
+     if (difference !== 0) return difference;
+   }
+-  if (left.prerelease === right.prerelease) return 0;
+-  return left.prerelease < right.prerelease ? -1 : 1;
++  return comparePrerelease(left.prerelease, right.prerelease);
++}
++
++function comparePrerelease(a: string, b: string): number {
++  if (a === b) return 0;
++  // A version without a prerelease comes after all of its prereleases.
++  if (a === "") return 1;
++  if (b === "") return -1;
++  const left = a.split(".");
++  const right = b.split(".");
++  for (let i = 0; i < Math.min(left.length, right.length); i++) {
++    const difference = compareIdentifiers(left[i]!, right[i]!);
++    if (difference !== 0) return difference;
++  }
++  return left.length - right.length;
++}
++
++function compareIdentifiers(a: string, b: string): number {
++  const numeric = /^\d+$/;
++  if (numeric.test(a) && numeric.test(b)) return Number(a) - Number(b);
++  // Numbers come before words.
++  if (numeric.test(a)) return -1;
++  if (numeric.test(b)) return 1;
++  return a === b ? 0 : a < b ? -1 : 1;
+ }
+ 
+ function parse(version: string) {

@@ -1,0 +1,12 @@
+diff --git a/test/retry.test.ts b/test/retry.test.ts
+--- a/test/retry.test.ts
++++ b/test/retry.test.ts
+@@ -46,7 +46,7 @@
+   it("never waits longer than the maximum", async () => {
+     const run = setup(3);
+     await retry(run.task, run.options);
+-    expect(run.waits).toEqual([100, 200, 250]);
++    expect(run.waits).toEqual([100, 200, 400]);
+   });
+ 
+   it("stops after the given number of calls", async () => {

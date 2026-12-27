@@ -1,0 +1,12 @@
+diff --git a/src/cart.ts b/src/cart.ts
+--- a/src/cart.ts
++++ b/src/cart.ts
+@@ -14,7 +14,7 @@
+ /** Total in whole cents. A discount is rounded once, and a total never goes below zero. */
+ export function total(lines: Line[], discount?: Discount): number {
+   if (!discount) return subtotal(lines);
+-  if (discount.kind === "fixed") return subtotal(lines) - discount.cents;
++  if (discount.kind === "fixed") return Math.max(0, subtotal(lines) - discount.cents);
+   return lines.reduce((sum, line) => {
+     const unit = Math.round(line.unitPrice * (1 - discount.value / 100));
+     return sum + unit * line.quantity;

@@ -1,0 +1,39 @@
+{
+  "schemaVersion": "1.0",
+  "type": "code.fix",
+  "title": "Make the LRU cache evict the least recently used entry",
+  "description": "The cache evicts entries in the order they were added, even if they were used a moment ago. Reading or writing an entry must make it the most recently used one.",
+  "repo": {
+    "url": "https://github.com/Roy-Zidomi/PayOnPass",
+    "baseCommit": "0000000000000000000000000000000000000000",
+    "subdir": "examples/tasks/lru-cache-eviction/repo",
+    "snapshotSha256": "0000000000000000000000000000000000000000000000000000000000000000"
+  },
+  "environment": {
+    "image": "docker.io/library/node",
+    "imageDigest": "sha256:57701ab7c5e907b8a28c043c4ae5dad66156fc2016bc05602f07d688cf2c0202",
+    "packageManager": "npm",
+    "timeoutSeconds": 60,
+    "cpu": 2,
+    "memoryMb": 1024,
+    "network": false
+  },
+  "tests": {
+    "command": "npx vitest run",
+    "mustPass": [
+      "LruCache > treats a read as a use",
+      "LruCache > treats a write as a use",
+      "LruCache > keeps an entry whose value is undefined"
+    ],
+    "mustNotBreak": [
+      "LruCache > *"
+    ]
+  },
+  "constraints": {
+    "protectedPaths": [
+      "test/**"
+    ],
+    "maxChangedLines": 120
+  },
+  "workSeconds": 3600
+}

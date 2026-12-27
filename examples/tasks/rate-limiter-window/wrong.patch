@@ -1,0 +1,27 @@
+diff --git a/src/rate-limiter.ts b/src/rate-limiter.ts
+--- a/src/rate-limiter.ts
++++ b/src/rate-limiter.ts
+@@ -1,6 +1,6 @@
+ /** Allows `limit` calls per key in any span of `windowMs` milliseconds. */
+ export class RateLimiter {
+-  private readonly windows = new Map<string, { start: number; count: number }>();
++  private readonly calls = new Map<string, number[]>();
+ 
+   constructor(
+     private readonly limit: number,
+@@ -10,12 +10,8 @@
+ 
+   allow(key: string): boolean {
+     const time = this.now();
+-    const window = this.windows.get(key);
+-    if (!window || time - window.start >= this.windowMs) {
+-      this.windows.set(key, { start: time, count: 1 });
+-      return true;
+-    }
+-    window.count++;
+-    return window.count <= this.limit;
++    const recent = (this.calls.get(key) ?? []).filter((at) => time - at < this.windowMs);
++    this.calls.set(key, [...recent, time]);
++    return recent.length < this.limit;
+   }
+ }

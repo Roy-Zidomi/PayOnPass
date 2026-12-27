@@ -1,0 +1,21 @@
+diff --git a/src/query.ts b/src/query.ts
+--- a/src/query.ts
++++ b/src/query.ts
+@@ -5,8 +5,15 @@
+   const query: Query = {};
+   for (const part of text.replace(/^\?/, "").split("&")) {
+     if (part === "") continue;
+-    const [key = "", value = ""] = part.split("=");
+-    query[decodeURIComponent(key)] = decodeURIComponent(value);
++    const equals = part.indexOf("=");
++    const key = decode(equals === -1 ? part : part.slice(0, equals));
++    const value = equals === -1 ? "" : decode(part.slice(equals + 1));
++    const seen = query[key];
++    query[key] = seen === undefined ? value : [seen, value].flat();
+   }
+   return query;
+ }
++
++function decode(text: string): string {
++  return decodeURIComponent(text.replaceAll("+", " "));
++}
