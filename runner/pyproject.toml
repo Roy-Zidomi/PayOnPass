@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=80"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "payonpass-runner"
+version = "0.1.0"
+description = "Deterministic test runner shared by the agent and the verifier"
+requires-python = ">=3.13"
+dependencies = [
+  "jsonschema==4.26.0",
+  "pycryptodome==3.24.1",
+  "rfc8785==0.1.4",
+]
+
+[tool.setuptools]
+packages = ["payonpass_runner"]
+
+[tool.setuptools.package-data]
+payonpass_runner = ["py.typed"]
