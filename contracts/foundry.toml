@@ -1,0 +1,51 @@
+[profile.default]
+src = "src"
+test = "test"
+script = "script"
+out = "out"
+libs = ["lib"]
+remappings = [
+  "@openzeppelin/contracts/=lib/openzeppelin-contracts/",
+  "forge-std/=lib/forge-std/src/",
+]
+solc_version = "0.8.39"
+evm_version = "cancun"
+optimizer = true
+optimizer_runs = 10_000
+bytecode_hash = "none"
+cbor_metadata = false
+fs_permissions = [
+  { access = "read", path = "../packages/shared/vectors" },
+  { access = "read-write", path = "./deployments" },
+]
+
+[profile.default.fuzz]
+runs = 512
+
+[profile.default.invariant]
+runs = 64
+depth = 128
+fail_on_revert = true
+
+# Longer campaign for the nightly job.
+[profile.nightly.fuzz]
+runs = 20_000
+
+[profile.nightly.invariant]
+runs = 1_000
+depth = 256
+fail_on_revert = true
+
+[fmt]
+line_length = 110
+bracket_spacing = true
+
+# `make lint` runs the linter on src and script. Tests move the clock on purpose, which it reports as a risk.
+[lint]
+lint_on_build = false
+exclude_lints = [
+  # Deadlines are minutes to hours long. A sequencer can move the clock by seconds.
+  "block-timestamp",
+  # Hooks run before some events. Every function that calls a hook is nonReentrant.
+  "reentrancy-events",
+]
