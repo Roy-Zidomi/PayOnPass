@@ -1,0 +1,33 @@
+# Secrets. Only .env.example is ever committed.
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Dependencies and environments
+node_modules/
+.venv/
+__pycache__/
+*.egg-info/
+
+# Build output and caches
+.next/
+out/
+contracts/lib/
+cache/
+broadcast/
+coverage/
+lcov.info
+*.tsbuildinfo
+next-env.d.ts
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.hypothesis/
+test-results/
+playwright-report/
+
+# Local chain state and run data
+.payonpass/
+contracts/deployments/31337.json

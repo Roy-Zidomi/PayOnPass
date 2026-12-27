@@ -1,0 +1,56 @@
+// Every check of the repo, by name. Used by test.mjs, lint.mjs and the CI workflow.
+import { python } from "./run.mjs";
+
+const node = process.execPath;
+const forge = (name, ...args) => ({
+  name,
+  command: node,
+  args: ["scripts/foundry.mjs", "forge", ...args],
+});
+const pytest = (name, ...args) => ({
+  name,
+  command: python,
+  args: ["-m", "pytest", "-q", ...args],
+});
+const pnpm = (name, ...args) => ({ name, command: "pnpm", args });
+
+export const TESTS = {
+  contracts: [
+    forge("contracts: unit and fuzz", "test", "--no-match-contract", "InvariantsTest"),
+    forge("contracts: invariants", "test", "--match-contract", "InvariantsTest"),
+  ],
+  shared: [pnpm("shared", "--filter", "@payonpass/shared", "test")],
+  runner: [
+    pytest("runner: unit", "runner/tests", "-m", "not docker"),
+    pytest("runner: sandbox escape", "runner/tests/test_sandbox.py", "-m", "docker"),
+    pytest("runner: verify", "runner/tests/test_verify.py", "-m", "docker"),
+  ],
+};
+
+export const LINTS = {
+  contracts: [
+    forge("solidity format", "fmt", "--check"),
+    forge("solidity lint", "lint", "src", "script", "--deny", "warnings"),
+  ],
+  typescript: [
+    pnpm("eslint", "lint"),
+    pnpm("prettier", "format:check"),
+    pnpm("typecheck", "typecheck"),
+  ],
+  python: [
+    { name: "ruff", command: python, args: ["-m", "ruff", "check", "."] },
+    { name: "ruff format", command: python, args: ["-m", "ruff", "format", "--check", "."] },
+    { name: "mypy", command: python, args: ["-m", "mypy"] },
+  ],
+};
+
+export function pick(groups, names) {
+  const wanted = names.length > 0 ? names : Object.keys(groups);
+  return wanted.flatMap((name) => {
+    if (!groups[name]) {
+      console.error(`Unknown group ${name}. Choose from: ${Object.keys(groups).join(", ")}`);
+      process.exit(2);
+    }
+    return groups[name];
+  });
+}

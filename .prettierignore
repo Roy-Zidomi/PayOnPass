@@ -1,0 +1,16 @@
+# The PRD is the author's document. Tools do not reformat it.
+docs/PRD.md
+pnpm-lock.yaml
+.venv/
+.next/
+.payonpass/
+contracts/lib/
+contracts/out/
+contracts/cache/
+contracts/broadcast/
+packages/shared/abi/
+packages/shared/src/abi/
+packages/shared/schema/
+packages/shared/vectors/
+examples/tasks/
+test-results/

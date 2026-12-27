@@ -1,0 +1,9 @@
+{
+  "name": "@payonpass/contracts",
+  "private": true,
+  "description": "Solidity dependencies are pinned here so one lockfile covers the whole repo.",
+  "devDependencies": {
+    "@openzeppelin/contracts": "5.6.1",
+    "forge-std": "github:foundry-rs/forge-std#v1.18.0"
+  }
+}

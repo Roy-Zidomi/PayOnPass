@@ -1,0 +1,9 @@
+# Hashes and patches must be the same on every machine, so text is always LF.
+* text=auto eol=lf
+*.png binary
+*.ico binary
+*.woff2 binary
+*.tar binary
+pnpm-lock.yaml linguist-generated
+packages/shared/src/abi/*.ts linguist-generated
+packages/shared/abi/*.json linguist-generated

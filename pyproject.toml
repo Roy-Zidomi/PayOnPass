@@ -1,0 +1,34 @@
+# Shared settings for the Python packages in runner/, agent/ and verifier/.
+
+[tool.ruff]
+line-length = 110
+target-version = "py313"
+extend-exclude = ["node_modules", ".payonpass", "contracts/lib"]
+src = ["runner", "runner/tests", "agent", "verifier"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "S", "SIM", "PTH", "RUF", "PT"]
+ignore = [
+  "S101",   # assert is how pytest checks things, and marks impossible states elsewhere
+  "S603",   # subprocess is called with argument lists, never through a shell
+  "S607",   # docker and git are found on PATH on purpose
+]
+
+[tool.ruff.lint.per-file-ignores]
+"**/tests/**" = ["S105", "S106", "S108", "S311"]
+
+[tool.mypy]
+python_version = "3.13"
+strict = true
+mypy_path = ["runner", "agent", "verifier"]
+packages = ["payonpass_runner"]
+explicit_package_bases = true
+
+[tool.pytest]
+minversion = "9.0"
+testpaths = ["runner/tests"]
+pythonpath = ["runner", "agent", "verifier", "runner/tests"]
+addopts = ["--strict-markers", "--import-mode=importlib"]
+markers = [
+  "docker: starts containers",
+]

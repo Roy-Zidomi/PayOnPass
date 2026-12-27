@@ -1,0 +1,26 @@
+packages:
+  - apps/*
+  - services/*
+  - packages/*
+  - contracts
+  - e2e
+
+catalog:
+  "@types/node": 24.19.5
+  pino: 10.4.0
+  postgres: 4.3.0
+  typescript: 6.0.3
+  viem: 2.58.15
+  vitest: 5.1.2
+  zod: 4.6.7
+
+saveExact: true
+
+# No dependency may run an install script unless it is reviewed and listed here.
+allowBuilds:
+  sharp: false
+  esbuild: false
+
+# Releases younger than this many minutes are refused. Most hijacked packages are found within days.
+minimumReleaseAge: 4320
+minimumReleaseAgeStrict: true
