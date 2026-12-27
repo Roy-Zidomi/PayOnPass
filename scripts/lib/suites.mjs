@@ -20,12 +20,19 @@ export const TESTS = {
     forge("contracts: invariants", "test", "--match-contract", "InvariantsTest"),
   ],
   shared: [pnpm("shared", "--filter", "@payonpass/shared", "test")],
+  services: [
+    pnpm("indexer", "--filter", "@payonpass/indexer", "test"),
+    pnpm("keeper", "--filter", "@payonpass/keeper", "test"),
+  ],
   runner: [
     pytest("runner: unit", "runner/tests", "-m", "not docker"),
     pytest("runner: sandbox escape", "runner/tests/test_sandbox.py", "-m", "docker"),
     pytest("runner: verify", "runner/tests/test_verify.py", "-m", "docker"),
   ],
 };
+
+/** Groups that use the compiled contracts. */
+export const NEED_CONTRACTS = ["contracts", "services"];
 
 export const LINTS = {
   contracts: [

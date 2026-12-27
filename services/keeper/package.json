@@ -1,0 +1,22 @@
+{
+  "name": "@payonpass/keeper",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node src/main.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@payonpass/shared": "workspace:*",
+    "pino": "catalog:",
+    "postgres": "catalog:",
+    "viem": "catalog:"
+  },
+  "devDependencies": {
+    "@payonpass/indexer": "workspace:*",
+    "@types/node": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  }
+}
