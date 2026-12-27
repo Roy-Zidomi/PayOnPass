@@ -1,0 +1,90 @@
+{
+  "about": "RFC 8785 canonical JSON and the two hashes used on-chain. Read by the Python and the TypeScript tests, so both sides hash the same bytes. The sixth case is the sorting example of RFC 8785, section 3.2.3.",
+  "cases": [
+    {
+      "value": {},
+      "canonical": "{}",
+      "keccak256": "0xb48d38f93eaa084033fc5970bf96e559c33c4cdc07d889ab00b4d63f9590739d",
+      "sha256": "0x44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+    },
+    {
+      "value": [],
+      "canonical": "[]",
+      "keccak256": "0x518674ab2b227e5f11e9084f615d57663cde47bce1ba168b4c19c7ee22a73d70",
+      "sha256": "0x4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
+      "value": {
+        "b": 1,
+        "a": 2
+      },
+      "canonical": "{\"a\":2,\"b\":1}",
+      "keccak256": "0xe8bb4ada8723d3deb51b830d93fff71bc3b11001be5e4dd7acfce16390158b49",
+      "sha256": "0xd3626ac30a87e6f7a6428233b3c68299976865fa5508e4267c5415c76af7a772"
+    },
+    {
+      "value": {
+        "nested": {
+          "z": [
+            3,
+            2,
+            1
+          ],
+          "a": {
+            "y": null,
+            "x": true
+          }
+        },
+        "list": [
+          {
+            "b": 1,
+            "a": 0
+          }
+        ]
+      },
+      "canonical": "{\"list\":[{\"a\":0,\"b\":1}],\"nested\":{\"a\":{\"x\":true,\"y\":null},\"z\":[3,2,1]}}",
+      "keccak256": "0x86d6877754aa3fc6effe513cfbc90a3882f674eccd130b6f5b70a54598b5df64",
+      "sha256": "0x0d898cbfd40c0a22c6f45280c22c85fddb3036f3ad23d277b3f105137f368600"
+    },
+    {
+      "value": {
+        "text": "caf\u00e9 \u20ac \ud83d\ude00",
+        "escape": "\" \\ \n \t \u0001 /"
+      },
+      "canonical": "{\"escape\":\"\\\" \\\\ \\n \\t \\u0001 /\",\"text\":\"caf\u00e9 \u20ac \ud83d\ude00\"}",
+      "keccak256": "0x30885f83887f43b77d5de5747e733a63cd5539f6d0bcf1c68539f64cf6d79349",
+      "sha256": "0xea6e3865efedd444d6ed6d8571211ff9e26ba6c80dd892ac186782189667493c"
+    },
+    {
+      "value": {
+        "\u20ac": "Euro Sign",
+        "\r": "Carriage Return",
+        "\ufb33": "Hebrew Letter Dalet With Dagesh",
+        "1": "One",
+        "\ud83d\ude00": "Emoji: Grinning Face",
+        "\u0080": "Control",
+        "\u00f6": "Latin Small Letter O With Diaeresis"
+      },
+      "canonical": "{\"\\r\":\"Carriage Return\",\"1\":\"One\",\"\u0080\":\"Control\",\"\u00f6\":\"Latin Small Letter O With Diaeresis\",\"\u20ac\":\"Euro Sign\",\"\ud83d\ude00\":\"Emoji: Grinning Face\",\"\ufb33\":\"Hebrew Letter Dalet With Dagesh\"}",
+      "keccak256": "0xa0a138a7404c34122e9e872cd2a11429272c1ad2a592c0c8c47cf059164bb78f",
+      "sha256": "0x5e321556d22018a9656991a9e94f77ec175fa193e52a2429d312f8419ec8b08c"
+    },
+    {
+      "value": {
+        "numbers": [
+          0,
+          -1,
+          300,
+          9007199254740991,
+          1.5,
+          1e+21,
+          1e-06,
+          1e-07
+        ]
+      },
+      "canonical": "{\"numbers\":[0,-1,300,9007199254740991,1.5,1e+21,0.000001,1e-7]}",
+      "keccak256": "0xb30f97723fac6c14c487f307c6d89d08d4455afca598c9c474103421ad4a6f55",
+      "sha256": "0x35a2322a6f7b4f222dcde64f29055d1bf660efa6acf7be11c00c7c7bc6ad2a5b"
+    }
+  ]
+}

@@ -1,0 +1,127 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "type": "string",
+      "const": "1.0"
+    },
+    "specHash": {
+      "type": "string",
+      "pattern": "^0x[0-9a-f]{64}$"
+    },
+    "deliverable": {
+      "type": "string",
+      "pattern": "^0x[0-9a-f]{64}$"
+    },
+    "verdict": {
+      "type": "string",
+      "enum": [
+        "pass",
+        "fail",
+        "invalid"
+      ]
+    },
+    "reasons": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "patch_unavailable",
+          "patch_malformed",
+          "patch_does_not_apply",
+          "protected_path_touched",
+          "too_many_changed_lines",
+          "tests_failed",
+          "tests_inconsistent",
+          "run_timed_out",
+          "no_test_report",
+          "test_file_not_loaded",
+          "image_unavailable",
+          "dependencies_unavailable",
+          "snapshot_unavailable"
+        ]
+      }
+    },
+    "patch": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "changedLines": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "files": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "required": [
+            "changedLines",
+            "files"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "runs": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 10
+    },
+    "tests": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "mustPass",
+              "mustNotBreak"
+            ]
+          },
+          "results": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "passed",
+                "failed",
+                "skipped",
+                "missing"
+              ]
+            }
+          }
+        },
+        "required": [
+          "name",
+          "role",
+          "results"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "specHash",
+    "deliverable",
+    "verdict",
+    "reasons",
+    "patch",
+    "runs",
+    "tests"
+  ],
+  "additionalProperties": false
+}

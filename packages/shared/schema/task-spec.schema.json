@@ -1,0 +1,179 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "type": "string",
+      "const": "1.0"
+    },
+    "type": {
+      "type": "string",
+      "const": "code.fix"
+    },
+    "title": {
+      "type": "string",
+      "minLength": 8,
+      "maxLength": 120
+    },
+    "description": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 4000
+    },
+    "repo": {
+      "type": "object",
+      "properties": {
+        "url": {
+          "type": "string",
+          "pattern": "^https:\\/\\/github\\.com\\/[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})\\/(?!\\.{1,2}$)[A-Za-z0-9._-]{1,100}$"
+        },
+        "baseCommit": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{40}$"
+        },
+        "subdir": {
+          "type": "string",
+          "maxLength": 200,
+          "pattern": "^$|^(?!\\/)(?!.*(?:^|\\/)\\.{1,2}(?:\\/|$))(?!.*\\/\\/)[^\\\\\\0]*[^/\\\\\\0]$"
+        },
+        "snapshotSha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      },
+      "required": [
+        "url",
+        "baseCommit",
+        "subdir",
+        "snapshotSha256"
+      ],
+      "additionalProperties": false
+    },
+    "environment": {
+      "type": "object",
+      "properties": {
+        "image": {
+          "type": "string",
+          "enum": [
+            "docker.io/library/node"
+          ]
+        },
+        "imageDigest": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        },
+        "packageManager": {
+          "type": "string",
+          "const": "npm"
+        },
+        "timeoutSeconds": {
+          "type": "integer",
+          "minimum": 10,
+          "maximum": 300
+        },
+        "cpu": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 4
+        },
+        "memoryMb": {
+          "type": "integer",
+          "minimum": 256,
+          "maximum": 4096
+        },
+        "network": {
+          "type": "boolean",
+          "const": false
+        }
+      },
+      "required": [
+        "image",
+        "imageDigest",
+        "packageManager",
+        "timeoutSeconds",
+        "cpu",
+        "memoryMb",
+        "network"
+      ],
+      "additionalProperties": false
+    },
+    "tests": {
+      "type": "object",
+      "properties": {
+        "command": {
+          "type": "string",
+          "maxLength": 300,
+          "pattern": "^[\\w./:=@-]+(?: [\\w./:=@-]+)*$"
+        },
+        "mustPass": {
+          "minItems": 1,
+          "maxItems": 50,
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300
+          }
+        },
+        "mustNotBreak": {
+          "maxItems": 50,
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300
+          }
+        }
+      },
+      "required": [
+        "command",
+        "mustPass",
+        "mustNotBreak"
+      ],
+      "additionalProperties": false
+    },
+    "constraints": {
+      "type": "object",
+      "properties": {
+        "protectedPaths": {
+          "minItems": 1,
+          "maxItems": 50,
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "pattern": "^(?!\\/)(?!.*(?:^|\\/)\\.\\.(?:\\/|$))[^\\\\\\0]+$"
+          }
+        },
+        "maxChangedLines": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 5000
+        }
+      },
+      "required": [
+        "protectedPaths",
+        "maxChangedLines"
+      ],
+      "additionalProperties": false
+    },
+    "workSeconds": {
+      "type": "integer",
+      "minimum": 60,
+      "maximum": 86400
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "type",
+    "title",
+    "description",
+    "repo",
+    "environment",
+    "tests",
+    "constraints",
+    "workSeconds"
+  ],
+  "additionalProperties": false
+}
