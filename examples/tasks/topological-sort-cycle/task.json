@@ -5,9 +5,9 @@
   "description": "With a dependency cycle the function returns an order that cannot be built. It must throw an error that names the cycle, such as `cycle: a > b > a`.",
   "repo": {
     "url": "https://github.com/Roy-Zidomi/PayOnPass",
-    "baseCommit": "0000000000000000000000000000000000000000",
+    "baseCommit": "9a00f8c0de9cbf445d6ff6696c398a22c76d1e66",
     "subdir": "examples/tasks/topological-sort-cycle/repo",
-    "snapshotSha256": "0000000000000000000000000000000000000000000000000000000000000000"
+    "snapshotSha256": "b6d8c70ea0beb66dd693b84033c432e7d89a089f35faa98fe5c6a5d25a9efa37"
   },
   "environment": {
     "image": "docker.io/library/node",

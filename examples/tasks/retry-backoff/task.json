@@ -5,9 +5,9 @@
   "description": "The helper calls the task one time too many, waits after the final failure, and ignores maxDelayMs. It must make exactly `attempts` calls, wait only between calls, and never wait longer than the maximum.",
   "repo": {
     "url": "https://github.com/Roy-Zidomi/PayOnPass",
-    "baseCommit": "0000000000000000000000000000000000000000",
+    "baseCommit": "9a00f8c0de9cbf445d6ff6696c398a22c76d1e66",
     "subdir": "examples/tasks/retry-backoff/repo",
-    "snapshotSha256": "0000000000000000000000000000000000000000000000000000000000000000"
+    "snapshotSha256": "a5a993cf4ebbe57ab0e43b4cb51dc2cd5360b5d5f666b08a6bf8aa2c5c423e11"
   },
   "environment": {
     "image": "docker.io/library/node",

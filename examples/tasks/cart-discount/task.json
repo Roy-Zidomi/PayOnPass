@@ -5,9 +5,9 @@
   "description": "Totals are off by a few cents when a percentage discount is applied, because every item is rounded on its own. The discount must be rounded once, on the whole cart. A fixed discount larger than the cart must give zero, not a negative total.",
   "repo": {
     "url": "https://github.com/Roy-Zidomi/PayOnPass",
-    "baseCommit": "0000000000000000000000000000000000000000",
+    "baseCommit": "9a00f8c0de9cbf445d6ff6696c398a22c76d1e66",
     "subdir": "examples/tasks/cart-discount/repo",
-    "snapshotSha256": "0000000000000000000000000000000000000000000000000000000000000000"
+    "snapshotSha256": "534d1592adcb43b9d5e1afbee6b24f7918391138757e539ccd1f1182c2d47c12"
   },
   "environment": {
     "image": "docker.io/library/node",

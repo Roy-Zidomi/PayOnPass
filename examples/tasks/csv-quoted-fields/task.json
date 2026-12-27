@@ -5,9 +5,9 @@
   "description": "The parser splits on every comma and line break, also inside quotes. Follow RFC 4180: quoted fields may contain commas, line breaks and doubled quotes.",
   "repo": {
     "url": "https://github.com/Roy-Zidomi/PayOnPass",
-    "baseCommit": "0000000000000000000000000000000000000000",
+    "baseCommit": "9a00f8c0de9cbf445d6ff6696c398a22c76d1e66",
     "subdir": "examples/tasks/csv-quoted-fields/repo",
-    "snapshotSha256": "0000000000000000000000000000000000000000000000000000000000000000"
+    "snapshotSha256": "198af359933c43d5a4614367ad35d28bf77a0d1f97e9d37285df407f5c4e5bfe"
   },
   "environment": {
     "image": "docker.io/library/node",

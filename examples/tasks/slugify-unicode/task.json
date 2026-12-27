@@ -5,9 +5,9 @@
   "description": "Titles such as \"Crème Brûlée\" lose their accented letters and become \"cr-me-br-l-e\". Keep the letter under the accent, and spell out letters that have no accent form, such as ß and ø.",
   "repo": {
     "url": "https://github.com/Roy-Zidomi/PayOnPass",
-    "baseCommit": "0000000000000000000000000000000000000000",
+    "baseCommit": "9a00f8c0de9cbf445d6ff6696c398a22c76d1e66",
     "subdir": "examples/tasks/slugify-unicode/repo",
-    "snapshotSha256": "0000000000000000000000000000000000000000000000000000000000000000"
+    "snapshotSha256": "569cd1be7992794df9e38473b2b17012c3b4f3a2e6b409b680416c6683812bdd"
   },
   "environment": {
     "image": "docker.io/library/node",

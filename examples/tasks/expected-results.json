@@ -1,0 +1,95 @@
+{
+  "cart-discount/solution": {
+    "verdict": "pass",
+    "reasons": [],
+    "resultHash": "0x3295a76d87bd1b05edc0f0bd4f2f5c97b50ebde4c28241df5db5a6b8a7999356"
+  },
+  "cart-discount/wrong": {
+    "verdict": "fail",
+    "reasons": [
+      "tests_failed"
+    ],
+    "resultHash": "0xa40336d7e342bc5f68520d6d9468b0a3a8a060e8f3669a8379b7ba2c87d2c059"
+  },
+  "csv-quoted-fields/solution": {
+    "verdict": "pass",
+    "reasons": [],
+    "resultHash": "0xcf65740f9487dca2d3c47699bf2a021a3ddffe5a0b9d5da31827ea81305cdd41"
+  },
+  "csv-quoted-fields/wrong": {
+    "verdict": "fail",
+    "reasons": [
+      "test_file_not_loaded",
+      "tests_failed"
+    ],
+    "resultHash": "0x72bb4f81c9804f96e3b11e05aa38d47869f93191a7c0c8244dbb582b9ee3123b"
+  },
+  "date-range-overlap/solution": {
+    "verdict": "pass",
+    "reasons": [],
+    "resultHash": "0x8b73406509bcef254c4ae3d78722412758ccbddb445fd8a4f4626c5fd447a9e8"
+  },
+  "lru-cache-eviction/solution": {
+    "verdict": "pass",
+    "reasons": [],
+    "resultHash": "0xd8a8e3da2d32cd7cb42102502a04b771d0f5f598a5af7bce24831290a34cfb41"
+  },
+  "lru-cache-eviction/wrong": {
+    "verdict": "fail",
+    "reasons": [
+      "tests_failed"
+    ],
+    "resultHash": "0x4f44c050ecc94c9cd04bd61a0c71a15796c139c03a9634074e8b29a0f34846e3"
+  },
+  "query-string-arrays/solution": {
+    "verdict": "pass",
+    "reasons": [],
+    "resultHash": "0x96344aa423f201597d0f665d5e9518dcdb7daada5875d21d852db01d0d9d7069"
+  },
+  "rate-limiter-window/solution": {
+    "verdict": "pass",
+    "reasons": [],
+    "resultHash": "0x5420f360dc105d30204887876301179655353a5be5f9e6eeddeef1e9fae1d47b"
+  },
+  "rate-limiter-window/wrong": {
+    "verdict": "fail",
+    "reasons": [
+      "tests_failed"
+    ],
+    "resultHash": "0x3327f4a40c5b42f1c920fe8708bd95163200a3b1a8d101f15e787e09397b24b7"
+  },
+  "retry-backoff/solution": {
+    "verdict": "pass",
+    "reasons": [],
+    "resultHash": "0x47a9a7f41ba5b3f8f15cc548fc0ecf7dfa124f80b16e01e37f232047789e2327"
+  },
+  "retry-backoff/wrong": {
+    "verdict": "fail",
+    "reasons": [
+      "protected_path_touched"
+    ],
+    "resultHash": "0x57f30bc5755e5a33cce9822620aa144a22f398e3702dc67577e1d2a308d26a96"
+  },
+  "semver-prerelease/solution": {
+    "verdict": "pass",
+    "reasons": [],
+    "resultHash": "0xd0d5826b82db8b96aaabdeb4289dced6669b9a93898b9a2e947160a9d5d16b5d"
+  },
+  "semver-prerelease/wrong": {
+    "verdict": "fail",
+    "reasons": [
+      "tests_failed"
+    ],
+    "resultHash": "0x1a064aab3c82397cd31da4d4ecb1a5ea9df76ca8d6aafc4b5c5440d9bd4c8173"
+  },
+  "slugify-unicode/solution": {
+    "verdict": "pass",
+    "reasons": [],
+    "resultHash": "0x76bfee19c7595912cafa2aa864d800aa08fb5c5c52a44d2d1eaaf1038c8eb8c7"
+  },
+  "topological-sort-cycle/solution": {
+    "verdict": "pass",
+    "reasons": [],
+    "resultHash": "0xec8a4411bf5d9053b9d071d080a94e90d9d667f817d2ec655e3dbbfc95dc4699"
+  }
+}

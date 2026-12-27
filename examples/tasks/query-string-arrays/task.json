@@ -5,9 +5,9 @@
   "description": "Only the last value of a repeated key survives. Repeated keys must become a list in order, a plus sign must be read as a space, and equals signs in a value must be kept.",
   "repo": {
     "url": "https://github.com/Roy-Zidomi/PayOnPass",
-    "baseCommit": "0000000000000000000000000000000000000000",
+    "baseCommit": "9a00f8c0de9cbf445d6ff6696c398a22c76d1e66",
     "subdir": "examples/tasks/query-string-arrays/repo",
-    "snapshotSha256": "0000000000000000000000000000000000000000000000000000000000000000"
+    "snapshotSha256": "8bbea7ee1304c97144a0add0443986e4ae446f6c0cb8f3cb7b26fff6e1b7e27a"
   },
   "environment": {
     "image": "docker.io/library/node",

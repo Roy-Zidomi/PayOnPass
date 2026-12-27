@@ -5,9 +5,9 @@
   "description": "Prereleases are compared as plain text, so 1.0.0 sorts before 1.0.0-rc.1 and beta.11 before beta.2. Follow rule 11 on semver.org.",
   "repo": {
     "url": "https://github.com/Roy-Zidomi/PayOnPass",
-    "baseCommit": "0000000000000000000000000000000000000000",
+    "baseCommit": "9a00f8c0de9cbf445d6ff6696c398a22c76d1e66",
     "subdir": "examples/tasks/semver-prerelease/repo",
-    "snapshotSha256": "0000000000000000000000000000000000000000000000000000000000000000"
+    "snapshotSha256": "9b2239917020e9f1d4dd63676e45489b07176ec8c4e20fe33ba8178eb38de693"
   },
   "environment": {
     "image": "docker.io/library/node",

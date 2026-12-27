@@ -5,9 +5,9 @@
   "description": "A room cannot be booked from the day another guest leaves, because the check-out day counts as occupied. Stays that only touch must not clash. The calendar must also stay sorted by check-in date.",
   "repo": {
     "url": "https://github.com/Roy-Zidomi/PayOnPass",
-    "baseCommit": "0000000000000000000000000000000000000000",
+    "baseCommit": "9a00f8c0de9cbf445d6ff6696c398a22c76d1e66",
     "subdir": "examples/tasks/date-range-overlap/repo",
-    "snapshotSha256": "0000000000000000000000000000000000000000000000000000000000000000"
+    "snapshotSha256": "c7c82f31a10784655447eeacea62861d225f0da05146d75abdf9efb85b4b1847"
   },
   "environment": {
     "image": "docker.io/library/node",
