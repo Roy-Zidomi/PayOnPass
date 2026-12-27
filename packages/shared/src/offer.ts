@@ -1,4 +1,4 @@
-import { hashTypedData, type TypedDataDomain } from "viem";
+import { encodeAbiParameters, hashTypedData, type Hex, type TypedDataDomain } from "viem";
 
 import type { Address, Hex32 } from "./hex.ts";
 
@@ -34,6 +34,14 @@ export function offerTypedData(chainId: number, marketHook: Address, offer: Offe
     primaryType: "Offer" as const,
     message: offer,
   };
+}
+
+/** The `optParams` of `setProvider`, which `MarketHook` decodes as `(Offer, bytes)`. */
+export function encodeAcceptedOffer(offer: Offer, signature: Hex): Hex {
+  return encodeAbiParameters(
+    [{ type: "tuple", components: OFFER_TYPES.Offer }, { type: "bytes" }],
+    [offer, signature],
+  );
 }
 
 export function hashOffer(chainId: number, marketHook: Address, offer: Offer): Hex32 {

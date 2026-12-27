@@ -57,6 +57,8 @@ contract Deploy is Script, MarketDeployer {
         vm.serializeAddress(key, "court", address(market.court));
         string memory json = vm.serializeAddress(key, "marketHook", address(market.hook));
         vm.createDir("./deployments", true);
-        vm.writeJson(json, string.concat("./deployments/", vm.toString(block.chainid), ".json"));
+        // Tests run several local chains at once and give each its own file.
+        string memory name = vm.envOr("PAYONPASS_DEPLOYMENT_NAME", vm.toString(block.chainid));
+        vm.writeJson(json, string.concat("./deployments/", name, ".json"));
     }
 }

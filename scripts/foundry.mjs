@@ -5,10 +5,8 @@ import { cpSync, existsSync, mkdirSync, readFileSync, rmSync } from "node:fs";
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 
+import images from "./lib/images.json" with { type: "json" };
 import { isWindows, root, run } from "./lib/run.mjs";
-
-export const FOUNDRY_IMAGE =
-  "ghcr.io/foundry-rs/foundry:v1.10.1@sha256:477ed6a2574fcec250633915433201994a92dc7476697cda02adf684d9b42092";
 
 const contracts = resolve(root, "contracts");
 const LIBRARIES = {
@@ -62,7 +60,7 @@ export async function foundry(tool, args, options = {}) {
       "/repo/contracts",
       "--entrypoint",
       tool,
-      FOUNDRY_IMAGE,
+      images.foundry,
       ...args,
     ],
     options,

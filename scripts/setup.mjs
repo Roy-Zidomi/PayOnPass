@@ -2,8 +2,8 @@
 import { existsSync } from "node:fs";
 import { resolve } from "node:path";
 
-import { syncLibraries, FOUNDRY_IMAGE } from "./foundry.mjs";
-import { IMAGES } from "./lib/images.mjs";
+import { syncLibraries } from "./foundry.mjs";
+import images from "./lib/images.json" with { type: "json" };
 import { isWindows, pnpm, python, root, run } from "./lib/run.mjs";
 
 const step = (text) => console.log(`\n== ${text}`);
@@ -62,7 +62,7 @@ async function main() {
   ]);
 
   step("Pulling container images");
-  for (const image of [FOUNDRY_IMAGE, ...Object.values(IMAGES)]) {
+  for (const image of Object.values(images)) {
     const present = await run("docker", ["image", "inspect", image], { quiet: true }).then(
       () => true,
       () => false,

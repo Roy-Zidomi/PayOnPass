@@ -30,4 +30,5 @@ playwright-report/
 
 # Local chain state and run data
 .payonpass/
-contracts/deployments/31337.json
+contracts/deployments/*
+!contracts/deployments/84532.json
