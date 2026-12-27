@@ -1,0 +1,27 @@
+{
+  "name": "@payonpass/api",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node src/main.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@aws-sdk/client-s3": "3.1197.0",
+    "@aws-sdk/s3-request-presigner": "3.1197.0",
+    "@fastify/cors": "11.4.3",
+    "@fastify/rate-limit": "11.3.1",
+    "@payonpass/shared": "workspace:*",
+    "fastify": "5.12.10",
+    "postgres": "catalog:",
+    "viem": "catalog:",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@payonpass/indexer": "workspace:*",
+    "@types/node": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  }
+}

@@ -24,6 +24,7 @@ export const TESTS = {
     pnpm("indexer", "--filter", "@payonpass/indexer", "test"),
     pnpm("keeper", "--filter", "@payonpass/keeper", "test"),
   ],
+  api: [pnpm("api", "--filter", "@payonpass/api", "test")],
   runner: [
     pytest("runner: unit", "runner/tests", "-m", "not docker"),
     pytest("runner: sandbox escape", "runner/tests/test_sandbox.py", "-m", "docker"),
@@ -32,7 +33,7 @@ export const TESTS = {
 };
 
 /** Groups that use the compiled contracts. */
-export const NEED_CONTRACTS = ["contracts", "services"];
+export const NEED_CONTRACTS = ["contracts", "services", "api"];
 
 export const LINTS = {
   contracts: [
