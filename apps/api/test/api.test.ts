@@ -8,6 +8,7 @@ import {
   type Address,
   artifactHashOf,
   type Evidence,
+  type JobSummary,
   offerTypedData,
   profileTypedData,
   resultHashOf,
@@ -550,12 +551,15 @@ describe("requests", () => {
   });
 
   it("filters and pages the list of jobs", async () => {
-    type Page = { jobs: { jobId: string; status: string; title: string }[]; next: string | null };
+    type Page = { jobs: JobSummary[]; next: string | null };
     const { body: first } = await call<Page>("GET", "/v1/jobs?limit=2");
     expect(first.jobs).toHaveLength(2);
     const { body: second } = await call<Page>("GET", `/v1/jobs?limit=2&before=${first.next}`);
     expect(Number(second.jobs[0]?.jobId)).toBeLessThan(Number(first.jobs[1]?.jobId));
     const { body: funded } = await call<Page>("GET", "/v1/jobs?status=funded");
+    const { body: both } = await call<Page>("GET", "/v1/jobs?status=funded&status=open&limit=100");
+    expect(new Set(both.jobs.map((job) => job.status))).toEqual(new Set(["funded", "open"]));
+    expect(both.jobs.every((job) => job.funded === (job.status === "funded"))).toBe(true);
     expect(new Set(funded.jobs.map((job) => job.status))).toEqual(new Set(["funded"]));
     expect((await call("GET", "/v1/jobs?status=nonsense")).status).toBe(400);
     expect((await call("GET", "/v1/jobs/99999999")).status).toBe(404);

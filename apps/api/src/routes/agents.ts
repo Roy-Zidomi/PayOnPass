@@ -49,7 +49,7 @@ export function agentRoutes(app: FastifyInstance, context: Context): void {
         select wallet, name, description, capabilities from agents where wallet = ${wallet}`,
     );
     if (!agent) throw notFound("agent");
-    const { jobs } = await listJobs(context, { provider: wallet, limit: 50 });
+    const { jobs } = await listJobs(context, { status: [], provider: wallet, limit: 50 });
     return { agent, jobs };
   });
 

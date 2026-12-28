@@ -31,6 +31,7 @@ interface JobRow {
   budget: string;
   prepaid: string;
   acp_state: JobStatus;
+  funded: boolean;
   court_state: CourtState;
   deliverable: Hex32 | null;
   commit_deadline: bigint | null;
@@ -45,12 +46,18 @@ interface JobRow {
 }
 
 export interface JobFilter {
-  status?: JobStatus | undefined;
+  status: readonly JobStatus[];
   client?: string | undefined;
   provider?: string | undefined;
   before?: bigint | undefined;
   limit: number;
 }
+
+const JOB_COLUMNS = `jobs.*, spec, preflight_status, exists (
+  select 1 from chain_events
+  where chain_events.chain_id = jobs.chain_id and chain_events.job_id = jobs.job_id
+    and name = 'JobFunded' and canonical
+) as funded`;
 
 /** Newest first. `next` is the value of `before` for the following page. */
 export async function listJobs(
@@ -59,9 +66,9 @@ export async function listJobs(
 ): Promise<{ jobs: JobSummary[]; next: string | null }> {
   const { sql, deployment } = context;
   const rows = await sql<JobRow[]>`
-    select jobs.*, spec, preflight_status from jobs left join task_specs using (spec_hash)
+    select ${sql.unsafe(JOB_COLUMNS)} from jobs left join task_specs using (spec_hash)
     where chain_id = ${deployment.chainId}
-      ${filter.status ? sql`and acp_state = ${filter.status}` : sql``}
+      ${filter.status.length > 0 ? sql`and acp_state in ${sql(filter.status)}` : sql``}
       ${filter.client ? sql`and client = ${filter.client.toLowerCase()}` : sql``}
       ${filter.provider ? sql`and provider = ${filter.provider.toLowerCase()}` : sql``}
       ${filter.before ? sql`and job_id < ${filter.before}` : sql``}
@@ -79,7 +86,7 @@ export async function readJob(context: Context, jobId: bigint): Promise<JobDetai
   const { chainId } = deployment;
   const [[row], offers, votes, runs, history] = await Promise.all([
     sql<JobRow[]>`
-      select jobs.*, spec, preflight_status from jobs left join task_specs using (spec_hash)
+      select ${sql.unsafe(JOB_COLUMNS)} from jobs left join task_specs using (spec_hash)
       where chain_id = ${chainId} and job_id = ${jobId}`,
     readOffers(context, jobId),
     sql<
@@ -151,6 +158,7 @@ function summary({ market }: Context, row: JobRow): JobSummary {
     prepaid: row.prepaid,
     workSeconds: numberOrNull(row.work_seconds),
     status: row.acp_state,
+    funded: row.funded,
     court: row.court_state,
     deliverable: row.deliverable,
     commitDeadline: numberOrNull(row.commit_deadline),

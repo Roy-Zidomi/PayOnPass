@@ -29,7 +29,11 @@ const JobId = z
   .transform((value) => BigInt(value));
 const AddressText = z.string().regex(/^0x[0-9a-fA-F]{40}$/);
 const Filter = z.object({
-  status: z.enum(JOB_STATUSES).optional(),
+  /** May be repeated: `?status=funded&status=submitted`. */
+  status: z.preprocess(
+    (value) => (typeof value === "string" ? [value] : value),
+    z.array(z.enum(JOB_STATUSES)).default([]),
+  ),
   client: AddressText.optional(),
   provider: AddressText.optional(),
   before: JobId.optional(),

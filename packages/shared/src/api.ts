@@ -42,6 +42,8 @@ export interface JobSummary {
   prepaid: string;
   workSeconds: number | null;
   status: JobStatus;
+  /** Money was locked at some point. Tells a cancelled job from one without a patch. */
+  funded: boolean;
   court: CourtState;
   deliverable: Hex32 | null;
   commitDeadline: number | null;
