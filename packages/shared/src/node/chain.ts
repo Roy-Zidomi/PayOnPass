@@ -12,7 +12,8 @@ export type ChainClient = PublicClient<HttpTransport, Chain>;
 export async function connectChain(rpcUrl: string, deployment: Deployment): Promise<ChainClient> {
   const client = createPublicClient({
     chain: VIEM_CHAINS[deployment.chainId],
-    transport: http(rpcUrl, { batch: { batchSize: 50 }, retryCount: 2, timeout: 15_000 }),
+    // Four retries take more than two seconds. Public RPCs count requests per second.
+    transport: http(rpcUrl, { batch: { batchSize: 50 }, retryCount: 4, timeout: 15_000 }),
     // Otherwise viem answers repeated questions about the newest block from memory.
     cacheTime: 0,
   });
