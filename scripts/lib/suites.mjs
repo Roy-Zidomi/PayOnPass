@@ -25,6 +25,7 @@ export const TESTS = {
     pnpm("keeper", "--filter", "@payonpass/keeper", "test"),
   ],
   api: [pnpm("api", "--filter", "@payonpass/api", "test")],
+  web: [pnpm("web", "--filter", "@payonpass/web", "test")],
   runner: [
     pytest("runner: unit", "runner/tests", "-m", "not docker"),
     pytest("runner: sandbox escape", "runner/tests/test_sandbox.py", "-m", "docker"),
