@@ -7,8 +7,8 @@ import { useConnection } from "wagmi";
 
 import { Punch } from "@/components/punch";
 import { Moment } from "@/components/time";
-import { LoadProblem, Placeholder } from "@/components/ui";
-import { ApiProblem, ApiUnreachable } from "@/lib/api";
+import { LoadProblem, Notice, Placeholder } from "@/components/ui";
+import { ApiProblem } from "@/lib/api";
 import { cx } from "@/lib/cx";
 import { describeJob, stagesOf } from "@/lib/job";
 import { useJob } from "@/lib/queries";
@@ -39,7 +39,7 @@ export function JobPage({ jobId }: { jobId: string }) {
         {error && !isMissing(error) && (
           <div className="grid items-start gap-6 lg:grid-cols-2">
             <LoadProblem error={error} retry={() => void refetch()} />
-            {error instanceof ApiUnreachable && <ChainOnlyPanel jobId={jobId} />}
+            <ChainOnlyPanel jobId={jobId} />
           </div>
         )}
       </Frame>
@@ -48,8 +48,16 @@ export function JobPage({ jobId }: { jobId: string }) {
 
   const isClient = address?.toLowerCase() === job.client;
   const open = job.status === "open";
+  /** The page was loaded before our servers went down, so what it shows may be old by now. */
+  const outdated = error !== null;
   return (
     <Frame jobId={jobId} title={job.title ?? "Untitled task"} job={job}>
+      {outdated && (
+        <Notice className="mb-8">
+          The servers of this app do not answer, so this page may be out of date. What the contract
+          says is read from the chain itself.
+        </Notice>
+      )}
       <Stages job={job} />
       <div
         className={cx(
@@ -65,7 +73,11 @@ export function JobPage({ jobId }: { jobId: string }) {
         )}
         <aside className={cx("lg:col-start-2 lg:row-start-1", open && "lg:row-span-2")}>
           <div className="space-y-4 lg:sticky lg:top-6">
-            <MoneyPanel job={job} isClient={isClient} />
+            {outdated ? (
+              <ChainOnlyPanel jobId={jobId} />
+            ) : (
+              <MoneyPanel job={job} isClient={isClient} />
+            )}
           </div>
         </aside>
         <div className={cx("min-w-0 space-y-12 lg:col-start-1", !open && "lg:row-start-1")}>

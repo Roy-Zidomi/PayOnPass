@@ -1,9 +1,11 @@
 "use client";
 
-import { formatUsdc } from "@payonpass/shared";
+import { formatUsdc, type JobStatus } from "@payonpass/shared";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useConnection } from "wagmi";
 
+import { Address } from "@/components/address";
+import { Bar } from "@/components/bar";
 import { ConnectButton } from "@/components/connect";
 import { Countdown } from "@/components/time";
 import { Button, Card, Problem } from "@/components/ui";
@@ -78,28 +80,41 @@ export function RescuePanel({ jobId }: { jobId: string }) {
   );
 }
 
+const STATUS: Record<JobStatus, { label: string; caption: string | null }> = {
+  open: { label: "Open, nothing is locked", caption: null },
+  funded: { label: "Paid in, waiting for a patch", caption: "Locked in the contract" },
+  submitted: { label: "Patch handed in", caption: "Locked in the contract" },
+  completed: { label: "Agent paid", caption: "Paid out" },
+  rejected: { label: "Closed", caption: "Back with the client" },
+  expired: { label: "Refunded after the deadline", caption: "Back with the client" },
+};
+
 /** What is left of the job page when our servers are gone: the contracts themselves. */
 export function ChainOnlyPanel({ jobId }: { jobId: string }) {
-  const { data: job } = useChainJob(jobId);
-  if (!job) return null;
-  const open = job.status === "funded" || job.status === "submitted";
+  const { data: job, error } = useChainJob(jobId);
+  if (!job) return <Problem error={error} />;
+  const { label, caption } = STATUS[job.status];
+  const locked = job.status === "funded" || job.status === "submitted";
   return (
     <div className="space-y-4">
-      <Card className="p-5">
-        <h2 className="pb-2 text-base">What the contract says</h2>
+      <Card aria-label="What the contract says" className="space-y-4 p-5">
+        <h2 className="text-lg">What the contract says</h2>
+        {caption && job.budget > 0n && (
+          <Bar amount={job.budget} caption={caption} locked={locked} punches={[]} />
+        )}
         <dl className="divide-y divide-line">
-          <Fact label="Status">{job.status}</Fact>
-          <Fact label="Budget">
-            <span className="font-mono">{formatUsdc(job.budget)}</span>
-          </Fact>
+          <Fact label="Status">{label}</Fact>
           <Fact label="Prepaid verification">
-            <span className="font-mono">{formatUsdc(job.prepaid)}</span>
+            <span className="font-mono tabular-nums">{formatUsdc(job.prepaid)}</span>
           </Fact>
-          {open && (
+          {locked && (
             <Fact label="Refund opens">
               <Countdown to={job.expiredAt} />
             </Fact>
           )}
+          <Fact label="Client">
+            <Address value={job.client} />
+          </Fact>
         </dl>
       </Card>
       <RescuePanel jobId={jobId} />

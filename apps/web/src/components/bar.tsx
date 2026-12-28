@@ -21,12 +21,13 @@ export function Bar({
   punches: readonly Face[];
 }) {
   const votes = punches.map((face) => FACE_TEXT[face]).join(", ");
+  const label = `${formatUsdc(amount)} USDC, ${caption}`;
   return (
     <div
       className={styles.bar}
       data-locked={locked}
       role="img"
-      aria-label={`${formatUsdc(amount)} USDC, ${caption}. Verifiers: ${votes}`}
+      aria-label={votes ? `${label}. Verifiers: ${votes}` : label}
     >
       <span className={`${styles.metal} ${styles.steel}`} />
       <span className={`${styles.metal} ${styles.brass}`} />
@@ -37,11 +38,13 @@ export function Bar({
           </p>
           <p className={styles.caption}>{caption}</p>
         </div>
-        <div className={styles.punches}>
-          {punches.map((face, seat) => (
-            <Struck key={seat} face={face} delay={seat * 160} />
-          ))}
-        </div>
+        {punches.length > 0 && (
+          <div className={styles.punches}>
+            {punches.map((face, seat) => (
+              <Struck key={seat} face={face} delay={seat * 160} />
+            ))}
+          </div>
+        )}
       </div>
     </div>
   );
