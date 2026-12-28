@@ -121,8 +121,11 @@ export function useJobs({ status = [], client }: JobFilter, limit = 20) {
     placeholderData: keepPreviousData,
     refetchInterval: 5 * SECOND,
   });
-  const error = useLastError(query);
-  const { data, refetch, hasNextPage, fetchNextPage, isFetchingNextPage } = query;
+  const { refetch, hasNextPage, fetchNextPage, isFetchingNextPage } = query;
+  const answer = query.isPlaceholderData ? undefined : query.data;
+  const error = useLastError({ data: answer, error: query.error });
+  // The jobs of the filter before are only shown while the answer for this one is on its way.
+  const data = error ? answer : query.data;
   return { data, error, refetch, hasNextPage, fetchNextPage, isFetchingNextPage };
 }
 
