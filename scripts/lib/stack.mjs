@@ -253,6 +253,7 @@ class Processes {
       stream.setEncoding("utf8").on("data", (chunk) => {
         const lines = (rest + chunk).split(/\r?\n/);
         rest = lines.pop() ?? "";
+        if (!this.#running.has(name)) return;
         for (const line of lines) if (line.trim()) this.#onOutput(name, line);
       });
     }
@@ -266,10 +267,9 @@ class Processes {
   /** Stops everything except the services in `keep`. */
   async stop(keep = []) {
     const targets = [...this.#running].filter(([name]) => !keep.includes(name));
-    for (const [name, { child }] of targets) {
-      this.#running.delete(name);
-      stopTree(child);
-    }
+    // Nobody has to hear how the last ones complain that the first ones are gone.
+    for (const [name] of targets) this.#running.delete(name);
+    for (const [, { child }] of targets) stopTree(child);
     await Promise.all(targets.map(([, { ended }]) => ended));
   }
 }
