@@ -152,6 +152,10 @@ export async function startChain(options: ChainOptions): Promise<LocalChain> {
         PAYONPASS_VERIFIERS: options.verifiers.join(","),
         PAYONPASS_DEPLOYMENT_NAME: options.name,
       }).flatMap(([key, value]) => ["--env", `${key}=${value}`]),
+      // Forge keeps the state of a running deployment here and refuses a second one next to it. Every chain
+      // gets its own, so that test suites can start at the same time.
+      "--tmpfs",
+      "/repo/contracts/cache/Deploy.s.sol:mode=1777",
       "--workdir",
       "/repo/contracts",
       "--entrypoint",
