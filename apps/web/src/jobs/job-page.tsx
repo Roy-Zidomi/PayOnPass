@@ -5,9 +5,10 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { useConnection } from "wagmi";
 
+import { LoadProblem } from "@/components/load-problem";
 import { Punch } from "@/components/punch";
 import { Moment } from "@/components/time";
-import { LoadProblem, Notice, Placeholder } from "@/components/ui";
+import { Notice, Placeholder } from "@/components/ui";
 import { ApiProblem } from "@/lib/api";
 import { cx } from "@/lib/cx";
 import { describeJob, stagesOf } from "@/lib/job";
@@ -38,7 +39,7 @@ export function JobPage({ jobId }: { jobId: string }) {
         )}
         {error && !isMissing(error) && (
           <div className="grid items-start gap-6 lg:grid-cols-2">
-            <LoadProblem error={error} retry={() => void refetch()} />
+            <LoadProblem error={error} retry={refetch} />
             <ChainOnlyPanel jobId={jobId} />
           </div>
         )}

@@ -3,7 +3,6 @@ import type { Route } from "next";
 import Link from "next/link";
 import type { ComponentProps, ReactNode } from "react";
 
-import { ApiUnreachable } from "@/lib/api";
 import { cx } from "@/lib/cx";
 import { explain } from "@/lib/explain";
 
@@ -123,26 +122,6 @@ export function Problem({ error, className }: { error: unknown; className?: stri
       {explain(error)}
     </Notice>
   ) : null;
-}
-
-/** Shown in place of content that could not be loaded. */
-export function LoadProblem({ error, retry }: { error: unknown; retry: () => void }) {
-  return (
-    <div className="flex flex-col items-start gap-4 rounded-xl border border-line bg-card p-6 text-sm">
-      <div className="space-y-1">
-        <p className="font-medium">{explain(error)}</p>
-        {error instanceof ApiUnreachable && (
-          <p className="text-soft">
-            Money in a job does not depend on them. After its deadline, anyone can send the refund
-            to the contract directly.
-          </p>
-        )}
-      </div>
-      <Button look="secondary" size="sm" onClick={retry}>
-        Try again
-      </Button>
-    </div>
-  );
 }
 
 /** A quiet stand-in while something loads. */

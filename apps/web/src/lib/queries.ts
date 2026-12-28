@@ -18,7 +18,7 @@ import {
   useQuery,
   useQueryClient,
 } from "@tanstack/react-query";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useConnection } from "wagmi";
 
 import { api, API_URL, ApiProblem, ApiUnreachable, artifactUrl } from "./api";
@@ -36,6 +36,18 @@ export function createQueryClient(): QueryClient {
       },
     },
   });
+}
+
+/**
+ * A query without data forgets its error whenever it tries again. While a server is down, the page would jump
+ * between the error and its skeleton every few seconds, and nothing on it could be used. So the last error counts
+ * until there is an answer.
+ */
+function useLastError({ data, error }: { data: unknown; error: Error | null }): Error | null {
+  const [last, setLast] = useState(error);
+  const current = error ?? (data === undefined ? last : null);
+  if (current !== last) setLast(current);
+  return current;
 }
 
 // -------------------------------------------------------------------- Market
@@ -95,7 +107,7 @@ export interface JobFilter {
 }
 
 export function useJobs({ status = [], client }: JobFilter, limit = 20) {
-  return useInfiniteQuery({
+  const query = useInfiniteQuery({
     queryKey: ["jobs", status, client, limit],
     queryFn: ({ pageParam }) => {
       const query = new URLSearchParams(status.map((value) => ["status", value]));
@@ -109,6 +121,9 @@ export function useJobs({ status = [], client }: JobFilter, limit = 20) {
     placeholderData: keepPreviousData,
     refetchInterval: 5 * SECOND,
   });
+  const error = useLastError(query);
+  const { data, refetch, hasNextPage, fetchNextPage, isFetchingNextPage } = query;
+  return { data, error, refetch, hasNextPage, fetchNextPage, isFetchingNextPage };
 }
 
 export function useJob(jobId: string) {
@@ -129,7 +144,7 @@ export function useJob(jobId: string) {
     feed.addEventListener("change", refresh);
     return () => feed.close();
   }, [exists, jobId, queries]);
-  return query;
+  return { data: query.data, error: useLastError(query), refetch: query.refetch };
 }
 
 export function useEvidence(jobId: string, enabled: boolean) {
@@ -146,12 +161,13 @@ export function useEvidence(jobId: string, enabled: boolean) {
 /** The job as the contracts see it. Works without our servers. */
 export function useChainJob(jobId: string, enabled = true) {
   const market = useMarket();
-  return useQuery({
+  const query = useQuery({
     queryKey: ["job", jobId, "chain"],
     queryFn: () => readChainJob(market!, BigInt(jobId)),
     enabled: enabled && market !== undefined,
     refetchInterval: 10 * SECOND,
   });
+  return { data: query.data, error: useLastError(query) };
 }
 
 export function usePayment(jobId: string, enabled: boolean) {
@@ -202,17 +218,19 @@ export function useTrace(hash: Hex32 | null) {
 // -------------------------------------------------------------------- Agents
 
 export function useAgents() {
-  return useQuery({
+  const query = useQuery({
     queryKey: ["agents"],
     queryFn: () => api<{ agents: AgentView[] }>("/v1/agents"),
     refetchInterval: 15 * SECOND,
   });
+  return { data: query.data, error: useLastError(query), refetch: query.refetch };
 }
 
 export function useAgent(wallet: string) {
-  return useQuery({
+  const query = useQuery({
     queryKey: ["agent", wallet],
     queryFn: () => api<{ agent: AgentView; jobs: JobSummary[] }>(`/v1/agents/${wallet}`),
     refetchInterval: 10 * SECOND,
   });
+  return { data: query.data, error: useLastError(query), refetch: query.refetch };
 }

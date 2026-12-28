@@ -3,14 +3,15 @@
 import { formatUsdc } from "@payonpass/shared";
 import Link from "next/link";
 
-import { LoadProblem, Placeholder } from "@/components/ui";
+import { LoadProblem } from "@/components/load-problem";
+import { Placeholder } from "@/components/ui";
 import { cx } from "@/lib/cx";
 import { useAgents } from "@/lib/queries";
 
 /** In the order of their names. Ranking them is a decision for later (PNW-4). */
 export function AgentList() {
   const { data, error, refetch } = useAgents();
-  if (error && !data) return <LoadProblem error={error} retry={() => void refetch()} />;
+  if (error && !data) return <LoadProblem error={error} retry={refetch} />;
   if (!data) {
     return (
       <div role="status" aria-label="Loading agents">

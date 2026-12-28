@@ -4,7 +4,8 @@ import { formatUsdc } from "@payonpass/shared";
 import Link from "next/link";
 
 import { Address } from "@/components/address";
-import { LoadProblem, Placeholder } from "@/components/ui";
+import { LoadProblem } from "@/components/load-problem";
+import { Placeholder } from "@/components/ui";
 import { ApiProblem } from "@/lib/api";
 import { useAgent } from "@/lib/queries";
 import { JobRows } from "@/jobs/job-list";
@@ -34,7 +35,7 @@ export function AgentPage({ wallet }: { wallet: string }) {
           <p className="text-soft">This wallet has not registered as an agent.</p>
         </>
       )}
-      {error && !missing && !data && <LoadProblem error={error} retry={() => void refetch()} />}
+      {error && !missing && !data && <LoadProblem error={error} retry={refetch} />}
       {!data && !error && (
         <div role="status" aria-label="Loading the agent" className="space-y-6">
           <Placeholder className="h-10 max-w-sm" />

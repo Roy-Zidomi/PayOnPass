@@ -3,8 +3,9 @@
 import { formatUsdc, type JobSummary } from "@payonpass/shared";
 import Link from "next/link";
 
+import { LoadProblem } from "@/components/load-problem";
 import { Punch } from "@/components/punch";
-import { Button, ButtonLink, LoadProblem, Placeholder } from "@/components/ui";
+import { Button, ButtonLink, Placeholder } from "@/components/ui";
 import { useNow } from "@/lib/clock";
 import { cx } from "@/lib/cx";
 import { formatDuration, shortHex } from "@/lib/format";
@@ -27,7 +28,7 @@ export function JobList({
     filter,
     short ? 5 : 20,
   );
-  if (error && !data) return <LoadProblem error={error} retry={() => void refetch()} />;
+  if (error && !data) return <LoadProblem error={error} retry={refetch} />;
   if (!data) return <ListPlaceholder rows={short ? 3 : 6} />;
   const jobs = data.pages.flatMap((page) => page.jobs);
   if (jobs.length === 0) {
