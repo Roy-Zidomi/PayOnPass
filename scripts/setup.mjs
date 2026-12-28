@@ -71,7 +71,7 @@ async function main() {
     if (!present) await run("docker", ["pull", "--quiet", image]);
   }
 
-  console.log("\nReady. Next: make test");
+  console.log("\nReady. Next: make dev");
 }
 
 main().catch((error) => {

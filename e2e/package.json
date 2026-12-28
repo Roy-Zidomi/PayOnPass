@@ -9,7 +9,6 @@
     "@axe-core/playwright": "4.14.1",
     "@payonpass/shared": "workspace:*",
     "@playwright/test": "1.66.1",
-    "postgres": "catalog:",
     "viem": "catalog:"
   },
   "devDependencies": {

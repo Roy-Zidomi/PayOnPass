@@ -43,18 +43,11 @@ export async function startStack({ name, firstPort, web, llm = {}, onOutput, onE
   // The other ports may still be held by containers of a run that was killed. Those are replaced below.
   await Promise.all([port.web, port.api, port.llm].map(requireFreePort));
 
-  const parts = await Promise.allSettled([
+  const [chain, database, storage] = await startTogether([
     startChain({ name, verifiers: [LOCAL_ACCOUNTS.verifier], blockTime: 1, port: port.chain }),
     startDatabase({ name, port: port.database }),
     startStorage({ name, port: port.storage }),
   ]);
-  const running = parts.flatMap((part) => (part.status === "fulfilled" ? [part.value] : []));
-  const failed = parts.find((part) => part.status === "rejected");
-  if (failed) {
-    await Promise.all(running.map((part) => part.stop()));
-    throw failed.reason;
-  }
-  const [chain, database, storage] = running;
 
   const state = resolve(root, `.payonpass/${name}`);
   rmSync(state, { recursive: true, force: true });
@@ -168,6 +161,8 @@ export async function startStack({ name, firstPort, web, llm = {}, onOutput, onE
   for (const [service, [command, env, cwd]] of Object.entries(services)) {
     processes.start(service, command, { ...pick(PASSED_ON), LOG_LEVEL: "info", ...env }, cwd);
   }
+  let storesStopped;
+  const stopStores = () => (storesStopped ??= Promise.all([database.stop(), storage.stop()]));
   let stopping;
   return {
     port,
@@ -175,19 +170,38 @@ export async function startStack({ name, firstPort, web, llm = {}, onOutput, onE
     scripted,
     webUrl: viaApi.PAYONPASS_WEB_ORIGIN,
     apiUrl,
-    /** Stops every service, the database and the storage. The chain goes on, like a public one would. */
-    async killServices() {
-      await processes.stopAll();
-      await Promise.all([database.stop(), storage.stop()]);
+    /**
+     * Kills every service, the database and the storage. The chain goes on, like a public one would.
+     *
+     * @param {{ keep?: string[] }} options services that stay up for now
+     */
+    async killServices({ keep = [] } = {}) {
+      await processes.stop(keep);
+      await stopStores();
     },
     stop() {
       stopping ??= processes
-        .stopAll()
-        .then(() => Promise.all([chain.stop(), database.stop(), storage.stop()]))
+        .stop()
+        .then(() => Promise.all([chain.stop(), stopStores()]))
         .then(() => {});
       return stopping;
     },
   };
+}
+
+/**
+ * Like `Promise.all`, but stops the others when one of them does not start.
+ *
+ * @template {{ stop: () => Promise<void> }[] | []} T
+ * @param {{ [K in keyof T]: Promise<T[K]> }} parts
+ * @returns {Promise<T>}
+ */
+async function startTogether(parts) {
+  const results = await Promise.allSettled(parts);
+  const failed = results.find((result) => result.status === "rejected");
+  if (!failed) return results.map((result) => result.value);
+  await Promise.all(results.map((result) => result.status === "fulfilled" && result.value.stop()));
+  throw failed.reason;
 }
 
 /** Next.js writes these into the pages when it builds them. */
@@ -249,11 +263,14 @@ class Processes {
     this.#running.set(name, { child, ended });
   }
 
-  async stopAll() {
-    const all = [...this.#running.values()];
-    this.#running.clear();
-    for (const { child } of all) stopTree(child);
-    await Promise.all(all.map(({ ended }) => ended));
+  /** Stops everything except the services in `keep`. */
+  async stop(keep = []) {
+    const targets = [...this.#running].filter(([name]) => !keep.includes(name));
+    for (const [name, { child }] of targets) {
+      this.#running.delete(name);
+      stopTree(child);
+    }
+    await Promise.all(targets.map(([, { ended }]) => ended));
   }
 }
 
