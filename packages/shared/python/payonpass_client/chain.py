@@ -19,6 +19,8 @@ STATUSES = ("open", "funded", "submitted", "completed", "rejected", "expired")
 VERDICTS = ("none", "pass", "fail", "invalid", "inconclusive")
 ROUND = 1
 RECEIPT_TIMEOUT = 120
+# Ten questions per second, the default of web3.py, would use up what a public RPC allows.
+RECEIPT_POLL = 1
 
 type BlockTag = Literal["latest", "safe"]
 
@@ -114,7 +116,9 @@ class Chain:
         )
         signed = account.sign_transaction(transaction)
         tx_hash = self.web3.eth.send_raw_transaction(signed.raw_transaction)
-        receipt = self.web3.eth.wait_for_transaction_receipt(tx_hash, timeout=RECEIPT_TIMEOUT)
+        receipt = self.web3.eth.wait_for_transaction_receipt(
+            tx_hash, timeout=RECEIPT_TIMEOUT, poll_latency=RECEIPT_POLL
+        )
         if receipt["status"] != 1:
             raise TransactionReverted(f"{call.fn_name} failed in {tx_hash.to_0x_hex()}")
         return receipt
