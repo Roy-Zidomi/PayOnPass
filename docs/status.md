@@ -2,10 +2,10 @@
 
 Updated 2026-12-28. Phases and requirement IDs refer to the [PRD](PRD.md).
 
-| Phase            | Exit criterion                                                           | State                                                                                          |
-| ---------------- | ------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------- |
-| 0. Foundation    | Ten tasks give the same `resultHash` on three machines                   | **Met** on Windows x86-64, Linux x86-64 and Linux ARM64. CI repeats the last two on every push |
-| 1. Thinnest path | One job passes and one fails **on the testnet**, with the right balances | **Not met.** Both work on the local chain with `make e2e`. Nothing has been deployed           |
+| Phase            | Exit criterion                                                           | State                                                                                                                                             |
+| ---------------- | ------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 0. Foundation    | Ten tasks give the same `resultHash` on three machines                   | **Met** on Windows x86-64, Linux x86-64 and Linux ARM64. CI repeats the last two on every push                                                    |
+| 1. Thinnest path | One job passes and one fails **on the testnet**, with the right balances | **Not met.** Both work on the local chain with `make e2e`. Nothing has been deployed. The deployment is [rehearsed](runbooks/deploy.md#rehearsal) |
 
 ## Works
 
@@ -39,7 +39,9 @@ These P0 requirements are open:
 Left for phase 2: Temporal, gVisor, a trace across all services, chaos tests, alarms. Until then the services
 recover on their own from what is on the chain and in the database.
 
-Not measured: load on the API and delay of the indexer (PRD 12).
+Of PRD 12, the load on the API is not measured. The indexer was measured for one minute on the real Base Sepolia,
+following three system contracts through the public RPC: 95% of the time its newest block was at most 4.2 seconds
+old. The goal is 5.
 
 ## Known limits
 
@@ -48,10 +50,13 @@ Not measured: load on the API and delay of the indexer (PRD 12).
 - A lazy verifier can guess the result hash of a pass. See [decision 1](decisions/0001-quorum-counts-verdict-and-result-hash.md).
 - The worker of the agent is a process of the host. See [decision 11](decisions/0011-the-agent-is-three-processes.md).
 - Only projects that are tested with Vitest can be posted. See [decision 9](decisions/0009-groq-and-vitest-first.md).
+- Verifiers and the agent look at every unfinished job in every turn, one request each. A few dozen at once would use
+  up what the public RPC allows. Abandoned jobs are dropped when they expire.
 
 ## Decisions
 
-Eleven so far, in [decisions](decisions). The latest one explains why the agent is three processes.
+Twelve so far, in [decisions](decisions). The latest one explains how the indexer keeps up with five blocks per
+second.
 
 ## Next
 
