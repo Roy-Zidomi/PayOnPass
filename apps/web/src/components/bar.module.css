@@ -1,0 +1,173 @@
+/* A bar of metal. Brass while the contract holds the money, bare steel once it is gone. */
+.bar {
+  /* Lines along the bar, at distances that do not repeat together */
+  --brushed:
+    repeating-linear-gradient(rgb(255 255 255 / 0.1) 0 1px, transparent 1px 3px),
+    repeating-linear-gradient(rgb(40 26 0 / 0.05) 0 1px, transparent 1px 7px),
+    repeating-linear-gradient(rgb(255 255 255 / 0.07) 0 2px, transparent 2px 11px);
+  container-type: inline-size;
+  position: relative;
+  isolation: isolate;
+  border-radius: 10px;
+  color: #37424a;
+  box-shadow:
+    0 1px 2px rgb(20 25 29 / 0.28),
+    0 18px 28px -16px rgb(20 25 29 / 0.55);
+  transition: color 400ms var(--ease-out);
+}
+
+.bar[data-locked="true"] {
+  color: #3a2603;
+}
+
+.metal {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  /* Light from above: a bright upper edge and the side of the bar in the shade. */
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.65),
+    inset 0 -5px 0 rgb(20 14 0 / 0.17),
+    inset 0 -6px 0 rgb(255 255 255 / 0.22);
+}
+
+.steel {
+  background:
+    var(--brushed), linear-gradient(98deg, #c3cdd3, #eaeff1 31%, #ced7dc 47%, #f1f4f5 68%, #bfc9cf);
+}
+
+.brass {
+  background:
+    var(--brushed), linear-gradient(98deg, #b98d3c, #dcb967 31%, #c89f4c 47%, #e8cd88 68%, #b78a39);
+  opacity: 0;
+  transition: opacity 400ms var(--ease-out);
+}
+
+.bar[data-locked="true"] .brass {
+  opacity: 1;
+}
+
+.face {
+  display: grid;
+  gap: 12px;
+  padding: 16px 20px;
+}
+
+.amount {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  font-family: var(--font-mono);
+  font-weight: 500;
+  font-size: 30px;
+  line-height: 36px;
+  letter-spacing: -0.02em;
+  text-shadow: 0 1px 0 rgb(255 255 255 / 0.45);
+}
+
+.unit {
+  font-size: 13px;
+  letter-spacing: 0;
+}
+
+.caption {
+  font-size: 13px;
+  line-height: 20px;
+  text-shadow: 0 1px 0 rgb(255 255 255 / 0.35);
+}
+
+.punches {
+  display: flex;
+  gap: 8px;
+}
+
+.punch {
+  width: 32px;
+  height: 32px;
+  overflow: visible;
+}
+
+@container (min-width: 312px) {
+  .face {
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    padding: 20px 24px;
+  }
+
+  .amount {
+    font-size: 38px;
+    line-height: 44px;
+  }
+
+  .punch {
+    width: 36px;
+    height: 36px;
+  }
+}
+
+.guide {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.4;
+  stroke-dasharray: 5 4;
+  opacity: 0;
+  transition: opacity 140ms var(--ease-out) var(--delay, 0ms);
+}
+
+.punch[data-face="waiting"] .guide {
+  opacity: 0.55;
+}
+
+.cap {
+  fill: #dbe2e6;
+  stroke: rgb(20 25 29 / 0.45);
+  stroke-width: 1.2;
+  filter: drop-shadow(0 1.5px 1px rgb(20 25 29 / 0.45));
+  opacity: 0;
+  transform: scale(1.18);
+  transform-origin: center;
+}
+
+.well {
+  fill: currentColor;
+  fill-opacity: 0.2;
+  stroke: currentColor;
+  stroke-opacity: 0.75;
+  stroke-width: 1.6;
+}
+
+.letter,
+.shine {
+  font-family: var(--font-mono);
+  font-weight: 500;
+  font-size: 22px;
+  text-anchor: middle;
+  fill: currentColor;
+}
+
+.shine {
+  fill: rgb(255 255 255 / 0.5);
+}
+
+.strike {
+  opacity: 0;
+  transform: scale(1.35);
+  transform-origin: center;
+}
+
+.cap,
+.strike {
+  transition:
+    opacity 140ms var(--ease-out),
+    transform 180ms var(--ease-out);
+  transition-delay: var(--delay, 0ms);
+}
+
+.punch[data-face="sealed"] .cap,
+.punch[data-face="pass"] .strike,
+.punch[data-face="fail"] .strike,
+.punch[data-face="void"] .strike {
+  opacity: 1;
+  transform: none;
+}

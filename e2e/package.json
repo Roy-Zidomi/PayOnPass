@@ -1,0 +1,19 @@
+{
+  "name": "@payonpass/e2e",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@payonpass/shared": "workspace:*",
+    "@playwright/test": "1.66.1",
+    "postgres": "catalog:",
+    "viem": "catalog:"
+  },
+  "devDependencies": {
+    "@types/node": "catalog:",
+    "typescript": "catalog:"
+  }
+}
