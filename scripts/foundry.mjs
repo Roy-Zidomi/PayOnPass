@@ -1,6 +1,8 @@
 // Runs forge, cast or anvil from the pinned Foundry image, so every machine compiles with the same tools:
 //
 //   node scripts/foundry.mjs forge test
+//
+// Keys made with `cast wallet new <name>` are encrypted and stay in .payonpass/foundry/.foundry/keystores.
 import { cpSync, existsSync, mkdirSync, readFileSync, rmSync } from "node:fs";
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
@@ -9,6 +11,14 @@ import images from "./lib/images.json" with { type: "json" };
 import { isWindows, root, run } from "./lib/run.mjs";
 
 const contracts = resolve(root, "contracts");
+/** Passed on when they are set. FOUNDRY_PROFILE, and what script/Deploy.s.sol reads. */
+const VARIABLES = [
+  "FOUNDRY_PROFILE",
+  "PAYONPASS_VERIFIERS",
+  "PAYONPASS_USDC",
+  "PAYONPASS_OWNER",
+  "PAYONPASS_TREASURY",
+];
 const LIBRARIES = {
   "openzeppelin-contracts": "@openzeppelin/contracts",
   "forge-std": "forge-std",
@@ -32,7 +42,8 @@ export function syncLibraries() {
   }
 }
 
-export async function foundry(tool, args, options = {}) {
+/** `terminal` lets Foundry ask for a password. */
+export async function foundry(tool, args, { terminal = false, ...options } = {}) {
   syncLibraries();
   const cache = resolve(root, ".payonpass/foundry");
   mkdirSync(cache, { recursive: true });
@@ -42,6 +53,7 @@ export async function foundry(tool, args, options = {}) {
     [
       "run",
       "--rm",
+      ...(terminal ? ["--interactive", "--tty"] : []),
       "--user",
       user,
       "--volume",
@@ -54,8 +66,7 @@ export async function foundry(tool, args, options = {}) {
       "HOME=/cache",
       "--env",
       "XDG_DATA_HOME=/cache",
-      "--env",
-      "FOUNDRY_PROFILE",
+      ...VARIABLES.flatMap((name) => ["--env", name]),
       "--workdir",
       "/repo/contracts",
       "--entrypoint",
@@ -73,7 +84,8 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
     console.error("usage: node scripts/foundry.mjs <forge|cast|anvil|chisel> [arguments]");
     process.exit(2);
   }
-  foundry(tool, args).catch((error) => {
+  const terminal = Boolean(process.stdin.isTTY && process.stdout.isTTY);
+  foundry(tool, args, { terminal }).catch((error) => {
     console.error(error.message.split("\n")[0]);
     process.exit(1);
   });
