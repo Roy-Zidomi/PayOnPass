@@ -4,7 +4,7 @@
 line-length = 110
 target-version = "py313"
 extend-exclude = ["node_modules", ".payonpass", "contracts/lib"]
-src = ["runner", "runner/tests", "agent", "verifier"]
+src = ["runner", "runner/tests", "packages/shared/python", "agent", "verifier"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP", "S", "SIM", "PTH", "RUF", "PT"]
@@ -20,14 +20,14 @@ ignore = [
 [tool.mypy]
 python_version = "3.13"
 strict = true
-mypy_path = ["runner", "agent", "verifier"]
-packages = ["payonpass_runner"]
+mypy_path = ["runner", "packages/shared/python", "agent", "verifier"]
+packages = ["payonpass_runner", "payonpass_client", "payonpass_verifier"]
 explicit_package_bases = true
 
 [tool.pytest]
 minversion = "9.0"
-testpaths = ["runner/tests"]
-pythonpath = ["runner", "agent", "verifier", "runner/tests"]
+testpaths = ["runner/tests", "verifier/tests"]
+pythonpath = ["runner", "packages/shared/python", "agent", "verifier", "runner/tests"]
 addopts = ["--strict-markers", "--import-mode=importlib"]
 markers = [
   "docker: starts containers",

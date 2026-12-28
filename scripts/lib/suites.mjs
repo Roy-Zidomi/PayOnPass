@@ -30,10 +30,14 @@ export const TESTS = {
     pytest("runner: sandbox escape", "runner/tests/test_sandbox.py", "-m", "docker"),
     pytest("runner: verify", "runner/tests/test_verify.py", "-m", "docker"),
   ],
+  verifier: [
+    pytest("verifier: votes", "verifier/tests/test_votes.py"),
+    pytest("verifier: judge", "verifier/tests/test_judge.py"),
+  ],
 };
 
 /** Groups that use the compiled contracts. */
-export const NEED_CONTRACTS = ["contracts", "services", "api"];
+export const NEED_CONTRACTS = ["contracts", "services", "api", "verifier"];
 
 export const LINTS = {
   contracts: [
