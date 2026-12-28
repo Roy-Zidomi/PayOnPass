@@ -9,7 +9,7 @@ import {
   shutdownSignal,
 } from "@payonpass/shared/node";
 
-import { Indexer } from "./indexer.ts";
+import { Indexer, LOG_RANGE } from "./indexer.ts";
 
 const log = createLogger("indexer");
 const deployment = readDeployment(env("PAYONPASS_DEPLOYMENT"));
@@ -17,7 +17,8 @@ const client = await connectChain(env("PAYONPASS_RPC_URL"), deployment);
 const sql = connectDatabase(env("DATABASE_URL"), { max: 2 });
 await migrate(sql);
 
-const indexer = new Indexer({ sql, client, deployment, log });
+const logRange = BigInt(envOr("PAYONPASS_LOG_RANGE", String(LOG_RANGE)));
+const indexer = new Indexer({ sql, client, deployment, log, logRange });
 if (process.argv.includes("--rebuild")) {
   await indexer.reset();
   await indexer.sync();

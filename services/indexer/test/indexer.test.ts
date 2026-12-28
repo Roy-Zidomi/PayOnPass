@@ -1,3 +1,4 @@
+import { agenticCommerceAbi } from "@payonpass/shared";
 import { connectDatabase, type Database, migrate } from "@payonpass/shared/db";
 import { type ChainClient, connectChain, createLogger } from "@payonpass/shared/node";
 import {
@@ -7,8 +8,9 @@ import {
   LocalMarket,
   startChain,
   startDatabase,
+  startPublicRpc,
 } from "@payonpass/shared/testing";
-import { keccak256, toHex } from "viem";
+import { encodeFunctionData, keccak256, toHex, zeroAddress } from "viem";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 
 import { Indexer } from "../src/indexer.ts";
@@ -185,6 +187,110 @@ describe("Indexer", () => {
     expect(cursor?.latest).toBe(head.number);
   });
 
+  describe("when a reorg comes in the middle of a turn", () => {
+    /** Requests one after the other, and `change` right before the one with this number. */
+    function interruptedClient(step: number, finalized: bigint, change: () => Promise<void>) {
+      let requests = 0;
+      let queue: Promise<unknown> = Promise.resolve();
+      const inOrder = <T>(request: () => Promise<T>): Promise<T> => {
+        const isNow = requests++ === step;
+        const answer = queue.then(async () => {
+          if (isNow) await change();
+          return request();
+        });
+        queue = answer.catch(() => {});
+        return answer;
+      };
+      const interrupted = {
+        ...client,
+        getBlock: (args: { blockTag?: string }) =>
+          inOrder(() =>
+            client.getBlock(
+              args.blockTag === "finalized" ? { blockNumber: finalized } : (args as never),
+            ),
+          ),
+        getLogs: (args: object) => inOrder(() => client.getLogs(args)),
+      } as ChainClient;
+      return { interrupted, wasInterrupted: () => requests > step };
+    }
+
+    it.each([
+      { logRange: 200n, newBlocks: 2 },
+      { logRange: 2n, newBlocks: 3 },
+    ])(
+      "ends up right with $logRange blocks per query",
+      async ({ logRange, newBlocks }) => {
+        const { commerce, court, marketHook } = chain.deployment;
+        const settings = { sql, deployment: chain.deployment, log };
+        const input = encodeFunctionData({
+          abi: agenticCommerceAbi,
+          functionName: "createJob",
+          args: [zeroAddress, court, 4_000_000_000n, specHash, marketHook],
+        });
+        const createJob = { from: LOCAL_ACCOUNTS.client, to: commerce, input, gas: "0xf4240" };
+        const jobId = await market.fundedJob(specHash);
+
+        for (let step = 0; ; step++) {
+          // One turn sees the submission. The reorg removes it, and another job appears in the block after it.
+          const finalized = await client.getBlockNumber();
+          await market.submit(jobId, patchHash);
+          const { interrupted: calm } = interruptedClient(-1, finalized, () => Promise.resolve());
+          await new Indexer({ ...settings, client: calm }).sync();
+          expect((await jobRow(jobId))?.acp_state).toBe("submitted");
+          await market.test.mine({ blocks: newBlocks });
+          const { interrupted, wasInterrupted } = interruptedClient(step, finalized, () =>
+            reorg(newBlocks + 1, [[createJob, 1]]),
+          );
+          const following = new Indexer({ ...settings, client: interrupted, logRange });
+          // This turn may notice that something is wrong. The next one has to put it right.
+          await following.sync().catch(() => {});
+          if (wasInterrupted()) {
+            await following.sync();
+            expect((await jobRow(jobId))?.acp_state).toBe("funded");
+            expect((await jobRow(jobId + BigInt(step) + 1n))?.acp_state).toBe("open");
+            continue;
+          }
+          // The reorg has been in front of every request of a turn.
+          expect(step).toBeGreaterThan(4);
+          const followed = await tables();
+          await indexer.reset();
+          await new Indexer({ ...settings, client: calm }).sync();
+          expect(await tables()).toBe(followed);
+          return;
+        }
+      },
+      60_000,
+    );
+  });
+
+  it("starts over when everything it remembers is gone and nothing was final", async () => {
+    // Contracts that are so new that not even the block before them is final.
+    const deployment = { ...chain.deployment, startBlock: (await client.getBlockNumber()) + 1n };
+    const young = {
+      ...client,
+      getBlock: (args: { blockTag?: string }) =>
+        client.getBlock(args.blockTag === "finalized" ? { blockNumber: 0n } : (args as never)),
+    } as ChainClient;
+    const following = new Indexer({ sql, client: young, deployment, log });
+    const jobId = await market.createJob(specHash);
+    await following.sync();
+    expect((await jobRow(jobId))?.acp_state).toBe("open");
+
+    await reorg(1);
+    await following.sync();
+    expect(await jobRow(jobId)).toBeUndefined();
+    expect(await market.createJob(specHash)).toBe(jobId);
+    await following.sync();
+    expect((await jobRow(jobId))?.acp_state).toBe("open");
+  });
+
+  it("refuses to go on when a finalized block has changed", async () => {
+    await market.fundedJob(specHash);
+    await indexer.sync();
+    await reorg(6);
+    await expect(indexer.sync()).rejects.toThrow("below a finalized block");
+  });
+
   it("gives identical tables when everything is read again", async () => {
     const paid = await market.fundedJob(specHash);
     await market.submit(paid, patchHash);
@@ -208,4 +314,22 @@ describe("Indexer", () => {
     const confused = new Indexer({ sql, client, deployment: other, log });
     await expect(confused.sync()).rejects.toThrow("another deployment");
   });
+
+  it("catches up after a long pause within the limits of a public RPC", async () => {
+    const deployment = { ...chain.deployment, startBlock: await client.getBlockNumber() };
+    const jobId = await market.fundedJob(specHash);
+    await market.test.mine({ blocks: 2500 });
+    await market.submit(jobId, patchHash);
+
+    const rpc = await startPublicRpc(chain.rpcUrl, { safeBehind: 400, finalizedBehind: 2000 });
+    try {
+      const limited = await connectChain(rpc.url, deployment);
+      await new Indexer({ sql, client: limited, deployment, log }).sync();
+      // Base makes five blocks per second, so it has to manage without a request for each of them.
+      expect(rpc.seen.get("/")?.answered).toBeLessThan(100);
+    } finally {
+      await rpc.stop();
+    }
+    expect(await jobRow(jobId)).toMatchObject({ acp_state: "submitted", deliverable: patchHash });
+  }, 30_000);
 });

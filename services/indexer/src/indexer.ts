@@ -1,24 +1,25 @@
 import { type Database, JOB_CHANNEL, type Transaction } from "@payonpass/shared/db";
 import type { ChainClient, Deployment, Logger } from "@payonpass/shared/node";
-import type { GetBlockReturnType } from "viem";
 
 import { type ChainEvent, decodeLogs, type StoredEvent } from "./decode.ts";
 import { type JobProjection, projectJob } from "./project.ts";
 
-/** Blocks read in one database transaction. Public RPCs allow about this many per log query. */
-const RANGE = 1000n;
+/** Blocks read in one log query. https://sepolia.base.org refuses more than 200 (seen on 2026-12-28). */
+export const LOG_RANGE = 200n;
+
+/** Blocks asked for at the same time. The same RPC answers 25 requests per second, and not only ours. */
+const BLOCKS_AT_ONCE = 10;
 
 interface Block {
   number: bigint;
   hash: string;
-  parentHash: string;
   timestamp: bigint;
 }
 
 interface Heads {
   latest: Block;
   safe: bigint;
-  finalized: bigint;
+  finalized: Block;
 }
 
 interface Cursor {
@@ -31,42 +32,52 @@ export interface IndexerOptions {
   client: ChainClient;
   deployment: Deployment;
   log: Logger;
+  logRange?: bigint;
 }
+
+const CHANGED = "the chain changed while it was being read";
 
 /**
  * Copies events of the market contracts into the database and keeps the job tables in step with them.
  *
- * A reorg is normal. Blocks above the last finalized one are remembered by hash. When a hash no longer
- * matches, the events of those blocks are marked as gone and every job they touched is built again.
+ * A reorg is normal. The chain is read in ranges, and the last block of each range is remembered by its hash until
+ * it is final. When that hash no longer matches, the events after the last block that does are marked as gone and
+ * every job they touched is built again.
+ *
+ * Not every block is remembered, because Base makes five per second. See docs/decisions/0012.
  */
 export class Indexer {
   readonly #sql: Database;
   readonly #client: ChainClient;
   readonly #deployment: Deployment;
   readonly #log: Logger;
+  readonly #logRange: bigint;
 
   constructor(options: IndexerOptions) {
     this.#sql = options.sql;
     this.#client = options.client;
     this.#deployment = options.deployment;
     this.#log = options.log;
+    this.#logRange = options.logRange ?? LOG_RANGE;
+    if (this.#logRange < 1n) throw new Error("a log query has to cover at least one block");
   }
 
   /** Catches up with the chain. */
   async sync(): Promise<void> {
     const heads = await this.#heads();
-    let cursor = await this.#cursor();
-    const fork = await this.#lastCommonBlock(cursor, heads);
-    // The RPC may answer from a node that is a few blocks behind. That is not a reorg.
-    if (fork === heads.latest.number && fork < cursor.latest) return;
-    if (fork < cursor.latest) {
-      this.#log.warn({ from: cursor.latest, to: fork }, "reorg: going back");
+    const cursor = await this.#cursor();
+    let { latest } = cursor;
+    const fork = await this.#fork(heads, cursor.finalized);
+    if (fork !== null) {
+      this.#log.warn({ from: latest, to: fork }, "reorg: going back");
       await this.#rewind(fork);
-      cursor = { ...cursor, latest: fork };
+      latest = fork;
     }
-    let from = cursor.latest + 1n;
+    // The RPC may answer from a node that is a few blocks behind. That is not a reorg.
+    if (heads.latest.number < latest) return;
+    let from = latest + 1n;
     do {
-      const to = from + RANGE - 1n < heads.latest.number ? from + RANGE - 1n : heads.latest.number;
+      const to = this.#lastOf(from, heads);
       await this.#advance(from, to, heads);
       from = to + 1n;
     } while (from <= heads.latest.number);
@@ -89,7 +100,7 @@ export class Indexer {
       this.#client.getBlock({ blockTag: "safe" }),
       this.#client.getBlock({ blockTag: "finalized" }),
     ]);
-    return { latest, safe: safe.number, finalized: finalized.number };
+    return { latest, safe: safe.number, finalized };
   }
 
   async #cursor(): Promise<Cursor> {
@@ -103,23 +114,25 @@ export class Indexer {
     return row;
   }
 
-  /** The newest block we know that is still part of the chain. */
-  async #lastCommonBlock(cursor: Cursor, heads: Heads): Promise<bigint> {
-    const known = await this.#sql<{ number: bigint; hash: string }[]>`
+  /** The block to go back to, if the newest one we remember is not part of the chain any more. */
+  async #fork(heads: Heads, finalized: bigint): Promise<bigint | null> {
+    const remembered = await this.#sql<{ number: bigint; hash: string }[]>`
       select number, hash from chain_blocks where chain_id = ${this.#deployment.chainId}
       order by number desc`;
-    for (const { number, hash } of known) {
-      if (number > heads.latest.number) continue;
+    const reachable = remembered.filter(({ number }) => number <= heads.latest.number);
+    for (const { number, hash } of reachable) {
       const block =
         number === heads.latest.number
           ? heads.latest
           : await this.#client.getBlock({ blockNumber: number });
-      if (block.hash === hash) return number;
+      if (block.hash === hash) return number === reachable[0]?.number ? null : number;
     }
-    if (known.length > 0) {
+    const oldest = remembered.at(-1);
+    if (oldest && oldest.number <= finalized) {
       throw new Error("the chain changed below a finalized block. Check the RPC, then rebuild.");
     }
-    return cursor.latest;
+    // The contracts are so new that nothing was final yet.
+    return reachable.length > 0 ? this.#deployment.startBlock - 1n : null;
   }
 
   async #rewind(fork: bigint): Promise<void> {
@@ -135,12 +148,18 @@ export class Indexer {
     });
   }
 
+  /** Ranges also end at the finalized block, because no reorg can go back further than that. */
+  #lastOf(from: bigint, { latest, finalized }: Heads): bigint {
+    const last = from + this.#logRange - 1n;
+    const limit = from <= finalized.number ? finalized.number : latest.number;
+    return last < limit ? last : limit;
+  }
+
   async #advance(from: bigint, to: bigint, heads: Heads): Promise<void> {
     const { chainId, commerce, court, marketHook } = this.#deployment;
-    const blocks = new Map<bigint, Block>();
-    // Only blocks that can still change need their hash remembered.
-    const firstOpen = from > heads.finalized ? from : heads.finalized;
-    if (firstOpen <= to) await this.#readBlocks(blocks, range(firstOpen, to));
+    // The end of the range is read before its logs. If the chain changes in between, the end is not part of it
+    // any more, so the next turn notices and reads this range again. The other way round, it would not notice.
+    const end = await this.#endOf(from, to, heads);
     const events =
       from > to
         ? []
@@ -151,27 +170,28 @@ export class Indexer {
               toBlock: to,
             }),
           );
-    await this.#readBlocks(
-      blocks,
-      events.map((event) => event.blockNumber).filter((number) => !blocks.has(number)),
-    );
-    // The chain may have changed between these requests. Then nothing is stored and the next turn retries.
-    await this.#requireOneChain(from, blocks, events);
+    const blocks = await this.#readBlocks(events.map((event) => event.blockNumber));
+    for (const event of events) {
+      if (blocks.get(event.blockNumber)?.hash !== event.blockHash) throw new Error(CHANGED);
+    }
 
     await this.#sql.begin(async (tx) => {
       if (events.length > 0) await storeEvents(tx, chainId, events, blocks);
-      const open = [...blocks.values()].filter((block) => block.number >= heads.finalized);
-      if (open.length > 0) {
+      if (end) {
         await tx`
-          insert into chain_blocks ${tx(
-            open.map((block) => ({ chain_id: chainId, number: block.number, hash: block.hash })),
-          )}
+          insert into chain_blocks (chain_id, number, hash)
+          values (${chainId}, ${end.number}, ${end.hash})
           on conflict (chain_id, number) do update set hash = excluded.hash`;
       }
-      await tx`delete from chain_blocks where chain_id = ${chainId} and number < ${heads.finalized}`;
+      // The newest one that is final stays. It shows whether this is still the same chain.
+      await tx`
+        delete from chain_blocks where chain_id = ${chainId} and number < (
+          select max(number) from chain_blocks
+          where chain_id = ${chainId} and number <= ${heads.finalized.number})`;
       await tx`
         insert into chain_cursor (chain_id, commerce, latest, latest_time, safe, finalized)
-        values (${chainId}, ${commerce}, ${to}, ${heads.latest.timestamp}, ${heads.safe}, ${heads.finalized})
+        values (${chainId}, ${commerce}, ${to}, ${heads.latest.timestamp}, ${heads.safe},
+          ${heads.finalized.number})
         on conflict (chain_id) do update set
           latest = excluded.latest, latest_time = excluded.latest_time,
           safe = excluded.safe, finalized = excluded.finalized, updated_at = now()`;
@@ -184,33 +204,39 @@ export class Indexer {
     }
   }
 
-  async #readBlocks(into: Map<bigint, Block>, numbers: bigint[]): Promise<void> {
-    const unique = [...new Set(numbers)];
-    const found: GetBlockReturnType[] = await Promise.all(
-      unique.map((blockNumber) => this.#client.getBlock({ blockNumber })),
-    );
-    for (const block of found) if (block.number !== null) into.set(block.number, block);
+  /**
+   * The last block of a range, to be remembered. Null if it is older than the finalized one.
+   *
+   * The block in front of the range has to be on the same chain. So it must have been looked at after the end was
+   * read, or together with it. For the two heads this is always the case: they are the first thing in every turn.
+   */
+  async #endOf(from: bigint, to: bigint, { latest, finalized }: Heads): Promise<Block | null> {
+    if (to < finalized.number) return null;
+    if (to === finalized.number) return finalized;
+    if (to === latest.number) return latest;
+    const before = from - 1n;
+    const [end, previous] = await Promise.all([
+      this.#client.getBlock({ blockNumber: to }),
+      this.#client.getBlock({ blockNumber: before }),
+    ]);
+    const [remembered] = await this.#sql<{ hash: string }[]>`
+      select hash from chain_blocks
+      where chain_id = ${this.#deployment.chainId} and number = ${before}`;
+    if (remembered && remembered.hash !== previous.hash) throw new Error(CHANGED);
+    return end;
   }
 
-  async #requireOneChain(
-    from: bigint,
-    blocks: Map<bigint, Block>,
-    events: ChainEvent[],
-  ): Promise<void> {
-    for (const event of events) {
-      if (blocks.get(event.blockNumber)?.hash !== event.blockHash) {
-        throw new Error("the chain changed while it was being read");
-      }
+  async #readBlocks(numbers: bigint[]): Promise<Map<bigint, Block>> {
+    const unique = [...new Set(numbers)];
+    const blocks = new Map<bigint, Block>();
+    for (let i = 0; i < unique.length; i += BLOCKS_AT_ONCE) {
+      const some = unique.slice(i, i + BLOCKS_AT_ONCE);
+      const found = await Promise.all(
+        some.map((blockNumber) => this.#client.getBlock({ blockNumber })),
+      );
+      for (const block of found) blocks.set(block.number, block);
     }
-    const [previous] = await this.#sql<{ hash: string }[]>`
-      select hash from chain_blocks
-      where chain_id = ${this.#deployment.chainId} and number = ${from - 1n}`;
-    for (const block of blocks.values()) {
-      const parent = block.number === from ? previous?.hash : blocks.get(block.number - 1n)?.hash;
-      if (parent !== undefined && parent !== block.parentHash) {
-        throw new Error("the chain changed while it was being read");
-      }
-    }
+    return blocks;
   }
 
   /** Builds the given jobs again from their events. */
@@ -341,8 +367,4 @@ async function storeJob(
 
 function jobIds(values: (bigint | null)[]): bigint[] {
   return [...new Set(values.filter((value) => value !== null))];
-}
-
-function range(from: bigint, to: bigint): bigint[] {
-  return Array.from({ length: Number(to - from + 1n) }, (_, index) => from + BigInt(index));
 }
