@@ -468,6 +468,17 @@ def test_ignores_jobs_of_other_agents(setup: Setup) -> None:
     assert job_id not in agent._open
 
 
+def test_forgets_abandoned_jobs_after_their_expiry(setup: Setup) -> None:
+    """They would take more and more of the requests that a public RPC allows."""
+    agent = setup.agent()
+    job_id = setup.market.call("createJob", SPEC_HASH)
+    turns(agent, 1)
+    assert job_id in agent._open
+    setup.market.warp(2 * 86_400)
+    turns(agent, 1)
+    assert job_id not in agent._open
+
+
 def test_waits_for_files_that_are_not_there_yet(setup: Setup) -> None:
     snapshot = setup.outside.files.copy()
     setup.outside.files.clear()

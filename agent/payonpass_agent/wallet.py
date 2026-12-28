@@ -160,9 +160,10 @@ class Agent:
         count = self._chain.job_count()
         self._open |= set(range(self._next_job, count + 1))
         self._next_job = count + 1
+        now = self._chain.now() if self._open else 0
         for job_id in sorted(self._open):
             try:
-                if self._step(job_id):
+                if self._step(job_id, now):
                     self._open.discard(job_id)
                     self._to_do.discard(job_id)
             except OUTSIDE_PROBLEMS as error:
@@ -250,19 +251,19 @@ class Agent:
 
     # --------------------------------------------------------------------- Work
 
-    def _step(self, job_id: int) -> bool:
+    def _step(self, job_id: int, now: int) -> bool:
         """Moves one job forward. Returns true when there is nothing left to do for it."""
         job = self._chain.job(job_id)
         if not self._chain.is_market_job(job):
             return True
         if job.status == "open":
-            return False
+            return job.expired_at <= now  # Nobody can pay for it any more.
         if job.provider != self._account.address:
             return self._chain.job(job_id, "safe").provider == job.provider
         run = self._load(job_id)
         if job.status == "funded":
             self._to_do.add(job_id)
-            if not self._work(job_id, job, run):
+            if not self._work(job_id, job, run, now):
                 self._to_do.discard(job_id)
             return False
         if worker := self._workers.pop(job_id, None):
@@ -275,9 +276,9 @@ class Agent:
             run.stop_reason = "time_reached"
         return self._close(job_id, run, "submitted" if submitted else "stopped")
 
-    def _work(self, job_id: int, job: Job, run: Run | None) -> bool:
+    def _work(self, job_id: int, job: Job, run: Run | None, now: int) -> bool:
         """Returns false when this agent will do nothing more for a job that it is still paid for."""
-        if self._chain.now() > self._chain.submit_deadline(job) and job_id not in self._workers:
+        if now > self._chain.submit_deadline(job) and job_id not in self._workers:
             if run is None:
                 return False
             if run.stop_reason in (None, "solved"):
