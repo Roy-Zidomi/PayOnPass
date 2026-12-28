@@ -67,21 +67,23 @@ class Verifier:
         count = self._chain.job_count()
         self._open |= set(range(self._next_job, count + 1))
         self._next_job = count + 1
+        now = self._chain.now() if self._open else 0
         for job_id in sorted(self._open):
             try:
-                if self._step(job_id):
+                if self._step(job_id, now):
                     self._open.discard(job_id)
             except (ContractLogicError, TimeExhausted) as error:
                 # A deadline passed in between, or the network is slow. The next turn looks again.
                 self._log.warning("job %d: %s", job_id, error)
 
-    def _step(self, job_id: int) -> bool:
+    def _step(self, job_id: int, now: int) -> bool:
         """Returns true when there is nothing left to do for this job."""
         job = self._chain.job(job_id)
         if not self._chain.is_market_job(job):
             return True
         if job.status in ("open", "funded"):
-            return False
+            # After its expiry nobody can pay for a job or hand in a patch, so there will be nothing to judge.
+            return job.expired_at <= now
         round_ = self._chain.round(job_id)
         if round_.commit_deadline == 0:
             return True  # It ended before anything was submitted.
@@ -90,7 +92,6 @@ class Verifier:
             return self._publish_evidence(job_id, job, round_)
         if job.status in FINAL or round_.finalized:
             return True
-        now = self._chain.now()
         everyone_voted = round_.commits == self._panel_size
         if vote.commitment == NO_HASH:
             if everyone_voted or now > round_.commit_deadline:

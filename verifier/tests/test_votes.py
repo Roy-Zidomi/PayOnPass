@@ -207,6 +207,19 @@ def test_VRF3_gives_up_when_the_time_to_vote_is_over(market: LocalMarket, tmp_pa
 
 
 @pytest.mark.docker
+@pytest.mark.parametrize("method", ["createJob", "fundedJob"])
+def test_forgets_abandoned_jobs_after_their_expiry(market: LocalMarket, tmp_path: Path, method: str) -> None:
+    """They would take more and more of the requests that a public RPC allows."""
+    job_id = market.call(method, SPEC_HASH)
+    verifier = start(market, tmp_path, Judge(evidence()))
+    run(verifier, 1)
+    assert job_id in verifier._open
+    market.warp(2 * 86_400)
+    run(verifier, 1)
+    assert job_id not in verifier._open
+
+
+@pytest.mark.docker
 def test_refuses_to_start_without_a_seat_on_the_panel(market: LocalMarket, tmp_path: Path) -> None:
     with pytest.raises(SettingsError, match="not on the panel"):
         Verifier(market.chain, local_account("stranger"), Judge(evidence()), Published(), tmp_path, LOG)
