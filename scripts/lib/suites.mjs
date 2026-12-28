@@ -34,10 +34,15 @@ export const TESTS = {
     pytest("verifier: votes", "verifier/tests/test_votes.py"),
     pytest("verifier: judge", "verifier/tests/test_judge.py"),
   ],
+  agent: [
+    pytest("agent: proxy and loop", "agent/tests/test_limits.py", "agent/tests/test_loop.py"),
+    pytest("agent: worker", "agent/tests/test_worker.py"),
+    pytest("agent: wallet", "agent/tests/test_wallet.py"),
+  ],
 };
 
 /** Groups that use the compiled contracts. */
-export const NEED_CONTRACTS = ["contracts", "services", "api", "verifier"];
+export const NEED_CONTRACTS = ["contracts", "services", "api", "verifier", "agent"];
 
 export const LINTS = {
   contracts: [

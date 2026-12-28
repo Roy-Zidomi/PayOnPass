@@ -21,12 +21,12 @@ ignore = [
 python_version = "3.13"
 strict = true
 mypy_path = ["runner", "packages/shared/python", "agent", "verifier"]
-packages = ["payonpass_runner", "payonpass_client", "payonpass_verifier"]
+packages = ["payonpass_runner", "payonpass_client", "payonpass_verifier", "payonpass_agent"]
 explicit_package_bases = true
 
 [tool.pytest]
 minversion = "9.0"
-testpaths = ["runner/tests", "verifier/tests"]
+testpaths = ["runner/tests", "verifier/tests", "agent/tests"]
 pythonpath = ["runner", "packages/shared/python", "agent", "verifier", "runner/tests"]
 addopts = ["--strict-markers", "--import-mode=importlib"]
 markers = [
