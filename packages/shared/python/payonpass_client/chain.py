@@ -81,8 +81,8 @@ class Chain:
         ).call(block_identifier=block)
         return Job(client, provider, budget, expired_at, STATUSES[status], evaluator, hook)
 
-    def spec_hash(self, job_id: int) -> str:
-        return str(self.commerce.functions.descriptionOf(job_id).call())
+    def spec_hash(self, job_id: int, block: BlockTag = "latest") -> str:
+        return str(self.commerce.functions.descriptionOf(job_id).call(block_identifier=block))
 
     def is_market_job(self, job: Job) -> bool:
         """TGS-4: a job with another evaluator or hook is none of our business."""

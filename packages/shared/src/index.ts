@@ -10,3 +10,4 @@ export * from "./profile.ts";
 export * from "./settlement.ts";
 export * from "./status.ts";
 export * from "./task-spec.ts";
+export * from "./trace.ts";

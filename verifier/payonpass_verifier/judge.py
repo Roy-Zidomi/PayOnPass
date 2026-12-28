@@ -9,17 +9,19 @@ from pathlib import Path
 from typing import Any
 
 from payonpass_client.settings import child_environment
+from payonpass_client.storage import PublicStorage, StorageUnavailable
 from payonpass_runner import canonical
 from payonpass_runner.process import run
-
-from .errors import NotYet
-from .files import PublicStorage
 
 MAX_SECONDS = 30 * 60
 MAX_EVIDENCE_BYTES = 4 * 1024 * 1024
 
 type Evidence = dict[str, Any]
 type Judge = Callable[[str, str], Evidence]
+
+
+class NotYet(RuntimeError):
+    """There is no vote to cast now. Trying again later may help."""
 
 
 class Judgement:
@@ -30,6 +32,12 @@ class Judgement:
 
     def __call__(self, spec_hash: str, deliverable: str) -> Evidence:
         """Returns the evidence. Raises ``NotYet`` when this node cannot tell."""
+        try:
+            return self._judge(spec_hash, deliverable)
+        except StorageUnavailable as error:
+            raise NotYet(f"the storage is not available: {error}") from error
+
+    def _judge(self, spec_hash: str, deliverable: str) -> Evidence:
         data = self._storage.spec(spec_hash)
         # Without the specification there is no way to say what the job was. If nobody publishes it, the
         # round ends without a verdict and the client gets everything back.

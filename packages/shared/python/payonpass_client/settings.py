@@ -51,10 +51,15 @@ def env(name: str, default: str | None = None) -> str:
     return value
 
 
+def take_secret(name: str) -> str:
+    """Reads a secret and removes it from the environment, so that no child process can see it."""
+    value = env(name)
+    del os.environ[name]
+    return value
+
+
 def take_account(name: str) -> LocalAccount:
-    """Reads a private key and removes it from the environment, so that no child process can see it."""
-    key = env(name)
-    os.environ.pop(name, None)
+    key = take_secret(name)
     try:
         account: LocalAccount = Account.from_key(key)
     except Exception:

@@ -15,8 +15,7 @@ from payonpass_client.chain import Chain, Job, Round
 from payonpass_client.settings import SettingsError
 from payonpass_runner import canonical
 
-from .errors import NotYet
-from .judge import Evidence, Judge
+from .judge import Evidence, Judge, NotYet
 from .votes import Ballot, commitment, make_ballot
 
 NO_HASH = "0x" + "00" * 32

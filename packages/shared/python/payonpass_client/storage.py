@@ -2,7 +2,9 @@
 
 import httpx
 
-from .errors import StorageUnavailable
+
+class StorageUnavailable(RuntimeError):
+    """Nobody knows whether the file exists. Asking again later may help."""
 
 
 class PublicStorage:

@@ -10,7 +10,7 @@ import pytest
 from payonpass_client.settings import SettingsError
 from payonpass_client.testing import LocalMarket, local_account
 from payonpass_runner import canonical
-from payonpass_verifier.errors import NotYet
+from payonpass_verifier.judge import NotYet
 from payonpass_verifier.node import Verifier
 from payonpass_verifier.votes import commitment, make_ballot
 

@@ -12,8 +12,8 @@ from pathlib import Path
 from payonpass_client.api import ApiClient
 from payonpass_client.chain import Chain
 from payonpass_client.settings import ROOT, SettingsError, create_logger, env, read_deployment, take_account
+from payonpass_client.storage import PublicStorage
 
-from .files import PublicStorage
 from .judge import Judgement
 from .node import Verifier
 

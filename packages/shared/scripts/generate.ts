@@ -13,6 +13,7 @@ import { z } from "zod";
 
 import { Evidence } from "../src/evidence.ts";
 import { RUNNER_IMAGES, TaskSpec } from "../src/task-spec.ts";
+import { Trace } from "../src/trace.ts";
 
 const root = resolve(import.meta.dirname, "..");
 const artifacts = resolve(root, "../../contracts/out");
@@ -68,6 +69,7 @@ emit(
 );
 emit("schema/task-spec.schema.json", json(z.toJSONSchema(TaskSpec)));
 emit("schema/evidence.schema.json", json(z.toJSONSchema(Evidence)));
+emit("schema/trace.schema.json", json(z.toJSONSchema(Trace)));
 emit("schema/runner-images.json", json(RUNNER_IMAGES));
 
 if (stale.length > 0) {

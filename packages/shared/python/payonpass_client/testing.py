@@ -81,6 +81,8 @@ class LocalMarket:
 
 
 def _encode(value: Any) -> Any:
+    if isinstance(value, dict):
+        return {key: _encode(part) for key, part in value.items()}
     return f"{value}n" if isinstance(value, int) and not isinstance(value, bool) else value
 
 

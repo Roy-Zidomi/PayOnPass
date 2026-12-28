@@ -9,12 +9,11 @@ from typing import Any
 import pytest
 
 from payonpass_client.settings import ROOT, child_environment
+from payonpass_client.storage import PublicStorage
 from payonpass_runner import canonical
 from payonpass_runner.snapshot import build_tar
 from payonpass_runner.source import snapshot_commit
-from payonpass_verifier.errors import NotYet, StorageUnavailable
-from payonpass_verifier.files import PublicStorage
-from payonpass_verifier.judge import Judgement
+from payonpass_verifier.judge import Judgement, NotYet
 
 
 def test_the_runner_sees_no_secret(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -87,7 +86,7 @@ def test_tells_a_missing_file_from_a_broken_storage(storage: tuple[PublicStorage
     judge = Judgement(client)
 
     files.broken.add(spec_path)
-    with pytest.raises(StorageUnavailable):
+    with pytest.raises(NotYet, match="not available"):
         judge(spec_hash, deliverable)
     files.broken.clear()
     with pytest.raises(NotYet, match="not published"):
@@ -99,7 +98,7 @@ def test_tells_a_missing_file_from_a_broken_storage(storage: tuple[PublicStorage
 
     # Nobody has the snapshot any more: INVALID. A storage that is broken or hands out other bytes: no vote.
     files.broken.add(base_path)
-    with pytest.raises(StorageUnavailable):
+    with pytest.raises(NotYet, match="not available"):
         judge(spec_hash, deliverable)
     files.broken.clear()
     assert judge(spec_hash, deliverable)["reasons"] == ["snapshot_unavailable"]
