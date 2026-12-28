@@ -91,8 +91,8 @@ async function postSample(page: Page, title: string): Promise<bigint> {
   await page.getByRole("radio", { name: title }).check();
   await page.getByRole("button", { name: "Check this task" }).click();
   await expect(page.getByText("The task is ready to be posted")).toBeVisible({ timeout: 60_000 });
-  const promise = page.getByText("The contract gets the hash of exactly this task");
-  const [specHash] = (await promise.innerText()).match(/0x[0-9a-f]{64}/) ?? [];
+  const note = page.getByText("The contract gets the hash of exactly this task");
+  const [specHash] = (await note.innerText()).match(/0x[0-9a-f]{64}/) ?? [];
   await page.getByRole("button", { name: "Post the task" }).click();
   await page.waitForURL(/\/jobs\/\d+$/);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(title);
